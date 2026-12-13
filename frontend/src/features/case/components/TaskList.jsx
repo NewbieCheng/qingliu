@@ -212,7 +212,7 @@ export function TaskList({ data, onRetry, onCancel }) {
           title={t("case.tasks.open_title")}
           aria-expanded="false"
         >
-          <img src="/qingliu-icon-64.png" className="task-dock-fab-icon" alt="" aria-hidden="true" />
+          <img src="/qingliu-icon.svg" className="task-dock-fab-icon" alt="" aria-hidden="true" />
           <span>{t("case.tasks.short_label")}</span>
           {(activeCount > 0 || failedCount > 0) && (
             <em

@@ -486,13 +486,13 @@ table tbody tr:hover { background: rgba(30, 74, 64, .045); }
 .fold-panel-toggle.btn-outline { border-radius: var(--r-full); }
 
 /* ---------- 第七轮：深底上的 logo/头像提亮（浅色衬底，解决隐没问题） ---------- */
-/* 侧栏品牌：浅纸色衬片垫底，深色图标底立刻与深绿栏面分离 */
+/* 侧栏品牌：图标原图直接放栏面（无白边衬片），靠自身描边与深绿栏面分离 */
 .workspace > aside.rail .brand .brand-mark {
-  width: 40px; height: 40px; padding: 3px; box-sizing: border-box;
-  background: #f2f4ec; border-radius: 12px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .3);
+  width: 44px; height: 44px; padding: 0; box-sizing: border-box;
+  background: transparent; border-radius: 0; box-shadow: none;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .35));
 }
-.workspace.rail-collapsed > aside.rail .brand .brand-mark { width: 40px; height: 40px; }
+.workspace.rail-collapsed > aside.rail .brand .brand-mark { width: 44px; height: 44px; }
 /* 登录封面品牌：只用图标自带方底（无白边衬底），靠投影轮廓与深绿封面分离 */
 .auth-brand-mark {
   width: 72px; height: 72px; padding: 0;

@@ -80,7 +80,7 @@ export function Sidebar({
     <Link to="/" className="brand" aria-label={t("app.title_suffix")}>
       <img
         className="brand-mark"
-        src="/qingliu-icon-96.png"
+        src="/qingliu-icon.svg"
         alt=""
       />
       <span className="brand-word">{t("brand.short")}</span>
