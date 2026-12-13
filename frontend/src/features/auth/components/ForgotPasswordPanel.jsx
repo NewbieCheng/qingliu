@@ -4,6 +4,7 @@ import { api } from "@/shared/api/client.js";
 import { toast } from "@/shared/ui/toast-api.js";
 import { CaptchaChallenge } from "./CaptchaChallenge.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 
 const WECHAT_ID = "sihai332211";
 const CODE_COOLDOWN_SECONDS = 60;
@@ -118,8 +119,10 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
         >
           <header className="auth-modal-head">
             <h2 id="auth-forgot-title">{title}</h2>
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               className="auth-modal-close"
               aria-label={t("common.close")}
               onClick={onClose}
@@ -127,7 +130,7 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
               <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                 <path d="m5 5 10 10M15 5 5 15" />
               </svg>
-            </button>
+            </Button>
           </header>
 
           {step === "choose" ? (
@@ -201,13 +204,14 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
                       autoComplete="one-time-code"
                       placeholder={t("auth.code_placeholder")}
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
                       onClick={requestCode}
                       disabled={sending || cooldown > 0}
                     >
                       {sending ? t("auth.sending") : cooldown > 0 ? t("auth.resend_in", { seconds: cooldown }) : codeSent ? t("auth.resend") : t("auth.send_code")}
-                    </button>
+                    </Button>
                   </div>
                 </label>
 
@@ -238,16 +242,17 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
                 </label>
 
                 <div className="auth-forgot-actions">
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     className="auth-ghost"
                     onClick={() => setStep("choose")}
                   >
                     {t("common.back")}
-                  </button>
-                  <button className="auth-submit" type="submit">
+                  </Button>
+                  <Button type="submit" size="lg" className="auth-submit">
                     {t("auth.confirm_reset")}
-                  </button>
+                  </Button>
                 </div>
               </Form>
             </>
@@ -275,21 +280,22 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
               <div className="auth-wechat-card">
                 <span className="auth-wechat-label">{t("auth.wechat_support")}</span>
                 <span className="auth-wechat-id">{WECHAT_ID}</span>
-                <button type="button" className="auth-verify-btn" onClick={() => void copyWechat()}>
+                <Button type="button" variant="outline" size="sm" className="auth-verify-btn" onClick={() => void copyWechat()}>
                   {t("auth.copy_wechat")}
-                </button>
+                </Button>
               </div>
               <div className="auth-forgot-actions">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   className="auth-ghost"
                   onClick={() => setStep("choose")}
                 >
                   {t("common.back")}
-                </button>
-                <button type="button" className="auth-modal-primary" onClick={onClose}>
+                </Button>
+                <Button type="button" variant="primary" className="auth-modal-primary" onClick={onClose}>
                   {t("auth.got_it")}
-                </button>
+                </Button>
               </div>
             </>
           ) : null}

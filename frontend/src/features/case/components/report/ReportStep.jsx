@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Field, Form } from "@/shared/ui/Form.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { formatCents, formatDateTime } from "@/shared/lib/format.js";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { DownloadIcon, EyeIcon } from "@/shared/ui/icons.jsx";
@@ -102,9 +103,9 @@ function ReportNumbers({ summary, t }) {
           </p>
         ))}
         {quarterEntries.length > VISIBLE_QUARTERS ? (
-          <button
-            type="button"
-            className="ghost task-toggle"
+          <Button
+            variant="ghost"
+            className="task-toggle"
             onClick={() => setShowAllQuarters((value) => !value)}
           >
             {showAllQuarters
@@ -112,7 +113,7 @@ function ReportNumbers({ summary, t }) {
               : t("case.report.show_quarters", {
                   count: quarterEntries.length,
                 })}
-          </button>
+          </Button>
         ) : null}
       </FoldPanel>
     </section>
@@ -161,33 +162,37 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
           </ul>
           {onStepChange ? (
             <div className="report-notice-foot">
-              <button
-                type="button"
-                className="btn-outline btn-compact"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => onStepChange("review")}
               >
                 {t("case.report.fix_in_review")}
-              </button>
+              </Button>
             </div>
           ) : null}
         </div>
       ) : null}
       <div className={`report-submit-actions${canSign ? " is-secondary" : ""}`}>
         <Form success="" onSave={() => onGenerate({ stage: "draft" })}>
-          <button
-            className="btn-outline btn-compact"
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
             disabled={data.busy || !data.source}
           >
             {t("case.report.generate_draft")}
-          </button>
+          </Button>
         </Form>
         <Form success="" onSave={() => onSubmit({})}>
-          <button
-            className={`${canSign ? "btn-outline" : "primary"} btn-compact`}
+          <Button
+            type="submit"
+            variant={canSign ? "outline" : "primary"}
+            size="sm"
             disabled={data.busy || blocked}
           >
             {t("case.report.submit_for_review")}
-          </button>
+          </Button>
         </Form>
       </div>
       {canSign ? (
@@ -215,12 +220,13 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
               {t("case.report.formal_attestation")}
             </label>
             <div className="actions-end">
-              <button
-                className="primary btn-compact"
+              <Button
+                type="submit"
+                size="sm"
                 disabled={data.busy || !data.submitted_current || blocked}
               >
                 {t("case.report.issue_formal_version")}
-              </button>
+              </Button>
             </div>
           </div>
         </Form>
@@ -303,20 +309,20 @@ function ReportVersions({ cid, data, t }) {
           <div className="downloads">
             {DOWNLOADS.map(([file, label]) =>
               file === "report.html" ? (
-                <button
+                <Button
                   key={file}
-                  type="button"
-                  className="ghost download-btn"
+                  variant="ghost"
+                  className="download-btn"
                   onClick={() => void onPreview(report)}
                 >
                   <EyeIcon size={13} />
                   {t("case.report.preview", { label: t(label) })}
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   key={file}
-                  type="button"
-                  className="ghost download-btn"
+                  variant="ghost"
+                  className="download-btn"
                   disabled={downloading === `${report.id}/${file}`}
                   onClick={() => void onDownload(report, file)}
                 >
@@ -324,16 +330,16 @@ function ReportVersions({ cid, data, t }) {
                   {downloading === `${report.id}/${file}`
                     ? t("case.report.downloading")
                     : t(label)}
-                </button>
+                </Button>
               ),
             )}
           </div>
         </div>
       ))}
       {data.reports.length > VISIBLE_REPORTS ? (
-        <button
-          type="button"
-          className="ghost task-toggle"
+        <Button
+          variant="ghost"
+          className="task-toggle"
           onClick={() => setShowAll((value) => !value)}
         >
           {showAll
@@ -341,7 +347,7 @@ function ReportVersions({ cid, data, t }) {
             : t("case.report.show_versions", {
                 count: data.reports.length,
               })}
-        </button>
+        </Button>
       ) : null}
       {preview.open ? (
         <Modal
@@ -382,13 +388,13 @@ export function ReportStep({
           <strong>{t("case.report.ai_belongs_review")}</strong>
           <p>{t("case.report.ai_belongs_review_hint")}</p>
         </div>
-        <button
-          type="button"
-          className="btn-outline btn-compact"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => onStepChange?.("review")}
         >
           {t("case.report.go_review_ai")}
-        </button>
+        </Button>
       </section>
       <ReportNumbers summary={summary} t={t} />
       <SubmitPanel

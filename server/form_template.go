@@ -16,25 +16,25 @@ import (
 // 表单不进 ql_transactions，不污染流水核对与收入统计。
 
 var (
-	vatLineRE = regexp.MustCompile(`^(.+?)\s+(\d{1,2}(?:=[\d+\-]+)?)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s*$`)
+	vatLineRE  = regexp.MustCompile(`^(.+?)\s+(\d{1,2}(?:=[\d+\-]+)?)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s+([-\d,\.]+|——)\s*$`)
 	vatFieldRE = map[string]*regexp.Regexp{
 		"纳税人识别号": regexp.MustCompile(`纳税人识别号[（(]统一社会信用代码[）)]?[:：]?\s*([A-Za-z0-9]+)`),
-		"纳税人名称":   regexp.MustCompile(`纳税人名称[:：]\s*([^\s]+)`),
-		"所属行业":    regexp.MustCompile(`所属行业[:：]\s*([^\s]+)`),
-		"登记注册类型":  regexp.MustCompile(`登记注册类型\s+([^\s]+)`),
-		"所属行业2":   regexp.MustCompile(`所属行业：([^\s]+)`),
-		"税款所属期间":  regexp.MustCompile(`税款所属时间[:：]\s*自?\s*(\d{4}年\d{1,2}月\d{1,2}日)\s*至\s*(\d{4}年\d{1,2}月\d{1,2}日)`),
-		"填表日期":    regexp.MustCompile(`填表日期[:：]\s*(\d{4}年\d{1,2}月\d{1,2}日)`),
+		"纳税人名称":  regexp.MustCompile(`纳税人名称[:：]\s*([^\s]+)`),
+		"所属行业":   regexp.MustCompile(`所属行业[:：]\s*([^\s]+)`),
+		"登记注册类型": regexp.MustCompile(`登记注册类型\s+([^\s]+)`),
+		"所属行业2":  regexp.MustCompile(`所属行业：([^\s]+)`),
+		"税款所属期间": regexp.MustCompile(`税款所属时间[:：]\s*自?\s*(\d{4}年\d{1,2}月\d{1,2}日)\s*至\s*(\d{4}年\d{1,2}月\d{1,2}日)`),
+		"填表日期":   regexp.MustCompile(`填表日期[:：]\s*(\d{4}年\d{1,2}月\d{1,2}日)`),
 	}
 )
 
 type vatLine struct {
 	Item     string `json:"item"`
 	No       string `json:"no"`
-	GeneralM string `json:"general_month"`   // 一般项目·本月数
-	GeneralY string `json:"general_year"`    // 一般项目·本年累计
-	RefundM  string `json:"refund_month"`    // 即征即退·本月数
-	RefundY  string `json:"refund_year"`     // 即征即退·本年累计
+	GeneralM string `json:"general_month"` // 一般项目·本月数
+	GeneralY string `json:"general_year"`  // 一般项目·本年累计
+	RefundM  string `json:"refund_month"`  // 即征即退·本月数
+	RefundY  string `json:"refund_year"`   // 即征即退·本年累计
 }
 
 // extractForm 抽取固定表单。返回 ParseResult.Rows 恒为空。

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { navigate } from "@/shared/router/index.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
@@ -25,12 +26,12 @@ export function LogoutConfirmDialog({ onClose }) {
     <Modal title={t("auth.sign_out_title")} onClose={onClose}>
       <p className="account-dialog-lead">{t("auth.sign_out_description")}</p>
       <div className="account-dialog-actions">
-        <button type="button" className="btn-outline" onClick={onClose} disabled={busy}>
+        <Button variant="outline" onClick={onClose} disabled={busy}>
           {t("common.cancel")}
-        </button>
-        <button type="button" className="primary" onClick={() => void onConfirm()} disabled={busy}>
+        </Button>
+        <Button onClick={() => void onConfirm()} disabled={busy}>
           {busy ? t("auth.signing_out") : t("auth.confirm_sign_out")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

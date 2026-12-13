@@ -16,7 +16,6 @@ import (
 	"regexp"
 	"sort"
 	"strings"
-	"time"
 )
 
 const maxDocxUnzipBytes = 32 << 20
@@ -650,6 +649,7 @@ func pageLines(words []Word) []string {
 // 依据：
 //  1. 招行等页脚固定「打印时间/打印方式/打印机构/打印柜员」+「本页支出/收入」；
 //  2. 中行等末页页脚是「温馨提示 / ----END---- / 第 N 页/共 M 页」。
+//
 // 它们常落在表格坐标范围内，抽出来只会变成 invalid 脏行，把整份
 // 从 success 拖成 partial（用户看到「部分交易字段无效」）。
 func isPageFooterLine(line string) bool {
@@ -691,7 +691,6 @@ func isPageFooterMarker(text string) bool {
 	}
 	return regexp.MustCompile(`^第\d+页`).MatchString(v)
 }
-
 
 func parsePage(p PDFPage, source string, page int, owner, account string, walletLayout *[]Anchor) ([]Object, []string) {
 	words := p.words()
@@ -995,9 +994,6 @@ func pdfPage(ctx context.Context, b []byte, page int) ([]byte, error) {
 		return nil, e
 	}
 	return os.ReadFile(prefix + ".png")
-}
-func parseTimeout() (context.Context, context.CancelFunc) {
-	return context.WithTimeout(context.Background(), 10*time.Minute)
 }
 
 // MuPDF normalizes rotated ICBC pages and exposes text direction, so diagonal watermarks are excluded.

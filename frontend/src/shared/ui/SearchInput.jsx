@@ -43,7 +43,8 @@ export function SearchInput({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
-          if (submitMode && event.key === "Enter") {
+          // IME 合成期间的 Enter 是确认候选词，不是提交（modern-web-guidance: ime-safe-enter-submit）
+          if (submitMode && event.key === "Enter" && !event.isComposing && event.keyCode !== 229) {
             event.preventDefault();
             submit();
           }

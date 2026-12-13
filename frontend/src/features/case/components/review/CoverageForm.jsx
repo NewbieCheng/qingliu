@@ -1,5 +1,6 @@
 import React from "react";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
@@ -51,9 +52,9 @@ export function CoverageForm({ data, onSave }) {
             <input type="checkbox" name="confirmed" required />
             {t("case.coverage.confirm_checkbox")}
           </label>
-          <button className="primary btn-compact" disabled={data.busy}>
+          <Button type="submit" size="sm" disabled={data.busy}>
             {t("case.coverage.continue_to_report")}
-          </button>
+          </Button>
         </div>
       </Form>
     </section>

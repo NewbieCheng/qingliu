@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Loading } from "@/shared/ui/Loading.jsx";
 import { ScrollRegion } from "@/shared/ui/ScrollRegion.jsx";
 import { SOURCES } from "@/shared/lib/constants.js";
@@ -403,15 +404,14 @@ export function ParseDetailDialog({
                 {meta.explain.actions?.length ? (
                   <div className="pd-explain-actions">
                     {meta.explain.actions.map((action, i) => (
-                      <button
+                      <Button
                         key={i}
-                        type="button"
-                        className="btn-outline-warning"
+                        variant="warning"
                         title={action.hint}
                         onClick={() => handleExplainAction(action)}
                       >
                         {action.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : null}

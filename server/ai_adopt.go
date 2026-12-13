@@ -169,6 +169,24 @@ func (s *Store) applyAISuggestions(cid string, suggestions []Object) int {
 	return n
 }
 
+// aiStatusAfterManualReview 人工改标后 AI 状态迁移：
+// 只有 suggested/adopted 才迁移——人工标了与 AI 建议不同的标签记 overridden（前端显示「已改标」）；
+// 人工标回与建议相同则视为采纳（adopted）；人工撤销到 unreviewed 则清回 none。
+// 其它状态原样返回，不把人工操作误记到没有 AI 建议的行上。
+func aiStatusAfterManualReview(currentStatus, aiLabel, newLabel string) string {
+	if currentStatus != aiStatusAdopted && currentStatus != aiStatusSuggested {
+		return currentStatus
+	}
+	switch {
+	case newLabel == "unreviewed":
+		return aiStatusNone
+	case aiLabel != "" && newLabel == aiLabel:
+		return aiStatusAdopted
+	default:
+		return aiStatusOverridden
+	}
+}
+
 func highConfidenceSuggested(rows []Object) []Object {
 	out := []Object{}
 	for _, row := range rows {

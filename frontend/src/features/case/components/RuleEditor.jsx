@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Field, Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Select } from "@/shared/ui/FormRow.jsx";
 import { PlusIcon, TrashIcon } from "@/shared/ui/icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
@@ -47,9 +48,10 @@ export function RuleEditor({ rules, busy, onSave }) {
           <section className="rule-section">
             <div className="rule-section-head">
               <strong>{t("case.rules.related_people")}</strong>
-              <button
-                type="button"
-                className="btn-outline btn-compact rule-add"
+              <Button
+                variant="outline"
+                size="sm"
+                className="rule-add"
                 disabled={related.length >= 50}
                 onClick={() =>
                   setRelated([
@@ -60,7 +62,7 @@ export function RuleEditor({ rules, busy, onSave }) {
               >
                 <PlusIcon size={12} />
                 {t("case.rules.add_related_person")}
-              </button>
+              </Button>
             </div>
             {related.length === 0 ? (
               <p className="rule-empty">{t("case.rules.related_empty")}</p>
@@ -102,9 +104,9 @@ export function RuleEditor({ rules, busy, onSave }) {
                       <option value="pending">{t("case.rules.pending")}</option>
                       <option value="excluded">{t("case.rules.exclude")}</option>
                     </Select>
-                    <button
-                      type="button"
-                      className="ghost relation-remove"
+                    <Button
+                      variant="ghost"
+                      className="relation-remove"
                       aria-label={t("case.rules.remove_related_person", {
                         index: index + 1,
                       })}
@@ -116,7 +118,7 @@ export function RuleEditor({ rules, busy, onSave }) {
                       }
                     >
                       <TrashIcon size={15} />
-                    </button>
+                    </Button>
                   </div>
                 ))}
               </div>
@@ -156,9 +158,9 @@ export function RuleEditor({ rules, busy, onSave }) {
             {t("case.rules.require_counterparty_note")}
           </label>
           <div className="actions-end">
-            <button className="primary btn-compact" disabled={busy}>
+            <Button type="submit" size="sm" disabled={busy}>
               {t("case.rules.save")}
-            </button>
+            </Button>
           </div>
         </div>
       </Form>

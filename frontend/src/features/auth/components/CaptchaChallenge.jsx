@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/shared/api/client.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
+import { RefreshIcon, XIcon } from "@/shared/ui/icons.jsx";
 
 // 人机验证挑战：与「今天不加班」工作台同一套点击式验证码，行为完全对齐
 // 工作台 `CaptchaVerifyDialog`（出题规则、提交时机、容错次数都以它为准）。
@@ -249,16 +251,16 @@ export function CaptchaChallenge({ open, title, reason, onCancel, onSolved }) {
       >
         <header className="auth-modal-head">
           <h2 id="auth-challenge-title">{title || t("captcha.title")}</h2>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             className="auth-modal-close"
             aria-label={t("captcha.close")}
             onClick={onCancel}
           >
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-              <path d="m5 5 10 10M15 5 5 15" />
-            </svg>
-          </button>
+            <XIcon size={15} />
+          </Button>
         </header>
 
         <p className="auth-modal-reason">
@@ -320,18 +322,17 @@ export function CaptchaChallenge({ open, title, reason, onCancel, onSolved }) {
               </span>
             ))}
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             className="auth-ghost auth-challenge-refresh"
             aria-label={t("captcha.refresh")}
             onClick={() => void load()}
             disabled={loading}
           >
-            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6" />
-              <path d="M16.8 2.6v3.4h-3.4" />
-            </svg>
-          </button>
+            <RefreshIcon size={15} />
+          </Button>
         </div>
 
         {error && (

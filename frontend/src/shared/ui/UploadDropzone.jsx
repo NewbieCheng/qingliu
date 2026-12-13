@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { formatFileSize, randomId } from "@/shared/lib/format.js";
-import { UploadIcon, XIcon } from "./icons.jsx";
+import { PlusIcon, UploadIcon, XIcon } from "./icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
 const MAX_FILES = 10;
@@ -196,7 +196,7 @@ export function UploadDropzone({ name = "files", disabled = false, onFiles }) {
           }}
         >
           <span className="upload-icon" aria-hidden="true">
-            <UploadIcon />
+            <UploadIcon size={26} />
           </span>
           <strong>{t("upload.drop_here")}</strong>
           <span className="upload-hint">
@@ -234,7 +234,7 @@ export function UploadDropzone({ name = "files", disabled = false, onFiles }) {
               onClick={openPicker}
             >
               <span className="upload-card-add-mark" aria-hidden="true">
-                ＋
+                <PlusIcon size={18} />
               </span>
               <span>{t("upload.add_more")}</span>
             </button>

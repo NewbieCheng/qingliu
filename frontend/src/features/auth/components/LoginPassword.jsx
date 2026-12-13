@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { EyeIcon } from "@/shared/ui/icons.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
 export function LoginPassword({ value, onChange, defaultValue = "" }) {
@@ -19,14 +20,17 @@ export function LoginPassword({ value, onChange, defaultValue = "" }) {
         maxLength="72"
         placeholder={t("auth.password_placeholder")}
       />
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        size="icon"
         className="auth-eye"
+        aria-pressed={show}
         aria-label={show ? t("captcha.password_hide") : t("captcha.password_show")}
         onClick={() => setShow((current) => !current)}
       >
         <EyeIcon off={show} />
-      </button>
+      </Button>
     </span>
   );
 }

@@ -1,28 +1,108 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-labelledby="title desc">
-  <title id="title">青流图标</title>
-  <desc id="desc">Q形环线与双层流水曲线构成的青流图标。</desc>
-  
-    <g transform="translate(0 0) scale(1)">
-      <path d="M56 12
-               C31.7 12 12 31.7 12 56
-               C12 80.3 31.7 100 56 100
-               C69.8 100 82.1 93.6 90.1 83.5"
-            fill="none" stroke="#153F37" stroke-width="9.5"
-            stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M78.5 78.5 L101 101"
-            fill="none" stroke="#153F37" stroke-width="9.5"
-            stroke-linecap="round"/>
-      <path d="M25.5 54.5
-               C36.5 43.5 46.2 43.7 56.5 51.3
-               C67.3 59.2 77.1 58.5 87.2 47.3"
-            fill="none" stroke="#72A995" stroke-width="6.2"
-            stroke-linecap="round"/>
-      <path d="M28.5 68.4
-               C38.5 60.8 47.1 61.2 56.5 67.4
-               C65.5 73.3 74.3 73.9 82.3 68.1"
-            fill="none" stroke="#72A995" stroke-width="4.1"
-            stroke-linecap="round" opacity="0.92"/>
-      <circle cx="88.1" cy="46.1" r="4.5" fill="#D98B55"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="240 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Qingliu — AI reconciliation</title>
+  <desc id="desc">An ink-green robot ledger with a bronze verification lens and orbiting ribbon on a transparent canvas.</desc>
+  <defs>
+    <linearGradient id="back" x1="410" y1="170" x2="1014" y2="900" gradientUnits="userSpaceOnUse"><stop stop-color="#517b6c"/><stop offset=".34" stop-color="#286052"/><stop offset=".72" stop-color="#1e4a40"/><stop offset="1" stop-color="#103229"/></linearGradient>
+    <linearGradient id="backEdge" x1="480" y1="196" x2="960" y2="896" gradientUnits="userSpaceOnUse"><stop stop-color="#81a397"/><stop offset=".45" stop-color="#305e50"/><stop offset="1" stop-color="#122f28"/></linearGradient>
+    <linearGradient id="paper" x1="440" y1="205" x2="962" y2="851" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef6"/><stop offset=".25" stop-color="#eef1eb"/><stop offset=".7" stop-color="#e4e7da"/><stop offset="1" stop-color="#c4cdbd"/></linearGradient>
+    <linearGradient id="paperEdge" x1="490" y1="213" x2="945" y2="860" gradientUnits="userSpaceOnUse"><stop stop-color="#fffef9"/><stop offset=".48" stop-color="#f8faef"/><stop offset="1" stop-color="#a3b09e"/></linearGradient>
+    <linearGradient id="fold" x1="829" y1="210" x2="971" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#fdfdf4"/><stop offset=".6" stop-color="#e8ebdf"/><stop offset="1" stop-color="#d2d8c9"/></linearGradient>
+    <linearGradient id="face" x1="520" y1="244" x2="688" y2="367" gradientUnits="userSpaceOnUse"><stop stop-color="#316455"/><stop offset=".55" stop-color="#1e4a40"/><stop offset="1" stop-color="#123b30"/></linearGradient>
+    <radialGradient id="antenna" cx=".28" cy=".18" r=".92"><stop stop-color="#6e9a85"/><stop offset=".4" stop-color="#326655"/><stop offset="1" stop-color="#14392e"/></radialGradient>
+    <linearGradient id="grid" x1="488" y1="455" x2="915" y2="781" gradientUnits="userSpaceOnUse"><stop stop-color="#4d7365"/><stop offset="1" stop-color="#30594b"/></linearGradient>
+    <linearGradient id="ribbonBack" x1="1000" y1="385" x2="1147" y2="600" gradientUnits="userSpaceOnUse"><stop stop-color="#376e5e"/><stop offset=".55" stop-color="#1e4a40"/><stop offset="1" stop-color="#0e342b"/></linearGradient>
+    <linearGradient id="ribbon" x1="325" y1="619" x2="823" y2="773" gradientUnits="userSpaceOnUse"><stop stop-color="#779e8d"/><stop offset=".26" stop-color="#467d69"/><stop offset=".65" stop-color="#1e4a40"/><stop offset="1" stop-color="#10382f"/></linearGradient>
+    <linearGradient id="copper" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#f3d5b0"/><stop offset=".19" stop-color="#dab18a"/><stop offset=".42" stop-color="#b88b61"/><stop offset=".72" stop-color="#9b6a43"/><stop offset="1" stop-color="#674328"/></linearGradient>
+    <linearGradient id="copperOrbit" x1="326" y1="731" x2="1166" y2="431" gradientUnits="userSpaceOnUse"><stop stop-color="#9b6a43"/><stop offset=".25" stop-color="#e8c299"/><stop offset=".47" stop-color="#b3875f"/><stop offset=".78" stop-color="#9b6a43"/><stop offset="1" stop-color="#f0d1aa"/></linearGradient>
+    <linearGradient id="rim" x1="745" y1="501" x2="979" y2="787" gradientUnits="userSpaceOnUse"><stop stop-color="#fff0d9"/><stop offset=".2" stop-color="#e9c49d"/><stop offset=".46" stop-color="#c1976b"/><stop offset=".75" stop-color="#9b6a43"/><stop offset="1" stop-color="#725033"/></linearGradient>
+    <linearGradient id="rimEdge" x1="743" y1="515" x2="962" y2="791" gradientUnits="userSpaceOnUse"><stop stop-color="#fff8e7"/><stop offset=".48" stop-color="#dbb38b"/><stop offset="1" stop-color="#70492d"/></linearGradient>
+    <radialGradient id="lens" cx=".32" cy=".23" r=".83"><stop stop-color="#739b88"/><stop offset=".26" stop-color="#3d7160"/><stop offset=".57" stop-color="#1e4a40"/><stop offset="1" stop-color="#0c3027"/></radialGradient>
+    <linearGradient id="check" x1="785" y1="584" x2="894" y2="700" gradientUnits="userSpaceOnUse"><stop stop-color="#fffff8"/><stop offset="1" stop-color="#d9e2d4"/></linearGradient>
+    <linearGradient id="star" x1="980" y1="216" x2="1148" y2="333" gradientUnits="userSpaceOnUse"><stop stop-color="#fce2c2"/><stop offset=".36" stop-color="#d7af86"/><stop offset=".72" stop-color="#9b6a43"/><stop offset="1" stop-color="#68452b"/></linearGradient>
+    <filter id="innerShadow" x="-.25" y="-.25" width="1.5" height="1.5" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="smallBlur" x="-.3" y="-.3" width="1.6" height="1.6" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="paperClip"><path d="M432 339 Q432 308 466 290 Q481 211 557 209 L804 209 Q827 209 844 229 L968 357 Q983 373 983 396 L983 776 Q982 853 911 859 L505 859 Q432 859 432 788Z"/></clipPath>
+    <clipPath id="tableClip"><rect x="485" y="450" width="438" height="326" rx="34"/></clipPath>
+    <clipPath id="lensClip"><circle cx="852" cy="639" r="113"/></clipPath>
+  </defs>
+  <!-- Rear cover and AI antenna -->
+  <g id="back-cover">
+    <path d="M388 359 Q386 299 436 266 Q458 187 539 179 Q600 170 650 199 L855 180 Q914 174 951 223 L1005 303 Q1016 324 1016 361 L1016 808 Q1016 882 946 891 L515 899 Q413 904 405 806Z" fill="#123b32"/>
+    <path d="M388 350 Q388 298 437 265 Q460 187 538 179 Q600 172 651 199 L855 180 Q913 175 949 221 L1003 299 Q1014 317 1014 352 L1014 800 Q1014 870 943 879 L511 889 Q419 893 411 800Z" fill="url(#back)" stroke="url(#backEdge)" stroke-width="2.5"/>
+    <path d="M580 204 L591 153 L618 157 L611 205Z" fill="#285649"/>
+    <circle cx="603" cy="138" r="34" fill="url(#antenna)" stroke="#5c8978" stroke-width="1.2"/>
+  </g>
+  <!-- Orbit behind the ledger -->
+  <g id="rear-orbit">
+    <path d="M1010 370 C1076 364 1130 372 1154 396 C1198 434 1186 493 1138 542 C1108 574 1058 612 992 649 L981 599 C1046 559 1093 516 1094 467 C1097 431 1067 407 1009 409Z" fill="url(#ribbonBack)"/>
+    <path d="M1138 384 C1170 401 1187 425 1181 464 C1174 530 1101 591 993 650 L977 610 C1064 567 1137 511 1151 451 C1158 422 1152 399 1138 384Z" fill="url(#copperOrbit)" stroke="#bc9069" stroke-width="1.5"/>
+    <path d="M1150 392 C1170 418 1161 455 1141 488 C1116 531 1067 570 1013 602" fill="none" stroke="#f7dbb9" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+  </g>
+  <!-- Paper stock with crisp folded corner -->
+  <g id="ledger-paper">
+    <path d="M432 348 Q432 312 465 296 Q480 217 557 215 L807 215 Q830 215 847 235 L974 363 Q991 381 991 405 L991 786 Q987 862 916 869 L506 869 Q432 869 432 796Z" fill="#9daa9a" opacity=".65"/>
+    <path d="M432 339 Q432 308 466 290 Q481 211 557 209 L804 209 Q827 209 844 229 L968 357 Q983 373 983 396 L983 776 Q982 853 911 859 L505 859 Q432 859 432 788Z" fill="url(#paper)" stroke="url(#paperEdge)" stroke-width="3.5" stroke-linejoin="round"/>
+    <g clip-path="url(#paperClip)">
+      <path d="M833 229 L978 375 L970 402 L876 391 Q829 384 827 339Z" fill="#354b38" opacity=".22" filter="url(#innerShadow)"/>
+      <path d="M807 209 Q833 208 848 231 L969 356 Q982 369 983 389 Q972 369 948 369 L880 369 Q833 369 833 324 L833 244 Q833 216 807 209Z" fill="url(#fold)" stroke="#f7f9ef" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M447 338 Q447 315 469 303 Q486 222 557 220 L801 220" fill="none" stroke="#fffef9" stroke-width="3" opacity=".8" stroke-linecap="round"/>
+      <!-- AI face -->
+      <g id="ai-robot">
+        <rect x="494" y="245" width="212" height="119" rx="59.5" fill="url(#face)"/>
+        <path d="M513 267 Q529 250 555 250 H645 Q674 250 689 268" fill="none" stroke="#598675" stroke-width="2" opacity=".42" stroke-linecap="round"/>
+        <rect x="552" y="279" width="29" height="54" rx="14.5" fill="url(#paper)"/>
+        <rect x="638" y="279" width="29" height="54" rx="14.5" fill="url(#paper)"/>
+      </g>
+      <!-- Financial data bars -->
+      <g id="data-chart" fill="url(#grid)">
+        <path d="M628 413 Q629 404 640 404 H666 Q670 404 669 411 L667 428 Q667 432 662 432 H630 Q624 432 626 425Z"/>
+        <path d="M693 391 Q694 378 708 378 H726 Q733 378 732 386 L729 427 Q729 432 724 432 H695 Q689 432 690 425Z"/>
+        <path d="M752 360 Q752 346 766 346 H784 Q789 346 789 353 L789 427 Q789 432 783 432 H755 Q748 432 749 425Z"/>
+      </g>
+      <!-- Reconciliation ledger -->
+      <g id="ledger-grid" clip-path="url(#tableClip)">
+        <rect x="485" y="450" width="438" height="326" rx="34" fill="#f1f3e9" opacity=".67"/>
+        <path d="M485 450 H923 V499 H485Z" fill="url(#grid)"/>
+        <path d="M489 499 V776 M666 499 V776 M919 499 V776 M485 580 H923 M485 668 H923 M485 756 H923" fill="none" stroke="#648174" stroke-width="7.5"/>
+        <g fill="#8a9f91">
+          <rect x="520" y="527" width="112" height="27" rx="7"/><rect x="520" y="612" width="112" height="27" rx="7"/><rect x="520" y="701" width="112" height="27" rx="7"/>
+          <rect x="696" y="527" width="95" height="27" rx="7" opacity=".54"/><rect x="696" y="612" width="124" height="27" rx="7" opacity=".54"/><rect x="696" y="701" width="95" height="27" rx="7" opacity=".54"/>
+        </g>
+      </g>
+      <!-- Local shadows kept inside paper silhouette -->
+      <path d="M382 738 Q496 825 781 734" fill="none" stroke="#2e4738" stroke-width="45" opacity=".19" filter="url(#innerShadow)"/>
+      <circle cx="857" cy="660" r="148" fill="#263d31" opacity=".24" filter="url(#innerShadow)"/>
     </g>
+  </g>
+  <!-- Front ribbon, copper edge and precision highlights -->
+  <g id="front-orbit">
+    <path d="M429 545 C367 594 322 647 309 700 C289 768 338 808 430 815 C526 825 665 786 795 727 L773 703 C650 750 532 782 446 769 C382 759 355 730 371 683 C383 648 403 615 429 590Z" fill="url(#copperOrbit)" stroke="#a87c54" stroke-width="1.2"/>
+    <path d="M429 551 C371 597 326 651 313 699 C296 758 339 791 427 803 C532 818 662 779 793 722 L770 694 C644 743 532 771 448 758 C391 750 357 724 371 680 C380 648 403 615 429 590Z" fill="url(#ribbon)"/>
+    <path d="M429 547 C370 592 327 646 311 699" fill="none" stroke="#e0b88f" stroke-width="5" stroke-linecap="round"/>
+    <path d="M374 682 C355 726 389 750 448 758 C532 771 644 743 770 694" fill="none" stroke="#b3cbb9" stroke-width="2.5" stroke-linecap="round" opacity=".78"/>
+    <path d="M431 809 C531 820 666 782 792 725" fill="none" stroke="#f2d1ab" stroke-width="2.5" opacity=".9"/>
+  </g>
+  <!-- Bronze verification lens -->
+  <g id="verification-lens">
+    <path d="M935 713 L1045 806 Q1064 828 1047 849 Q1027 870 1002 850 L905 760Z" fill="#69482e"/>
+    <path d="M938 706 L1044 805 Q1063 825 1046 844 Q1029 863 1008 845 L908 755Z" fill="url(#copper)" stroke="#98704d" stroke-width="2"/>
+    <path d="M949 719 L1038 805" fill="none" stroke="#e8c29a" stroke-width="5" stroke-linecap="round" opacity=".66"/>
+    <circle cx="852" cy="644" r="146" fill="#725033"/>
+    <circle cx="852" cy="639" r="145" fill="url(#rim)" stroke="url(#rimEdge)" stroke-width="3"/>
+    <path d="M711 640 A141 141 0 0 1 852 498 A141 141 0 0 1 978 575" fill="none" stroke="#fff1da" stroke-width="3" opacity=".85" stroke-linecap="round"/>
+    <circle cx="852" cy="639" r="117" fill="#705136" stroke="#d6aa80" stroke-width="2.5"/>
+    <circle cx="852" cy="639" r="113" fill="url(#lens)" stroke="#153a2e" stroke-width="3"/>
+    <g clip-path="url(#lensClip)"><ellipse cx="815" cy="571" rx="79" ry="42" transform="rotate(-30 815 571)" fill="#c8e0c9" opacity=".10" filter="url(#smallBlur)"/></g>
+    <path d="M743 663 A112 112 0 0 0 956 682" fill="none" stroke="#fff5de" stroke-width="2.5" opacity=".85" stroke-linecap="round"/>
+    <path d="M796 653 L832 685 L906 601" fill="none" stroke="#102e25" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity=".28" transform="translate(0 5)"/>
+    <path d="M796 649 L832 682 L906 598" fill="none" stroke="url(#check)" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Copper AI sparkle, faceted but not glowing -->
+  <g id="ai-sparkle">
+    <path d="M1082 187 C1096 249 1118 269 1169 282 C1115 295 1095 324 1082 384 C1067 324 1040 300 938 289 C1037 271 1067 250 1082 187Z" fill="url(#star)" stroke="#d7b18b" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M1082 187 C1070 252 1041 275 938 289 C1036 282 1061 291 1082 303Z" fill="#f5d8b7" opacity=".58"/>
+    <path d="M1082 187 C1096 249 1118 269 1169 282 C1129 279 1102 285 1082 303Z" fill="#805638" opacity=".63"/>
+    <path d="M1082 303 C1105 286 1130 281 1169 282 C1115 295 1095 324 1082 384Z" fill="#9b6a43" opacity=".65"/>
+    <path d="M938 289 C1040 300 1067 324 1082 384 C1074 334 1065 309 1082 303 C1061 291 1036 282 938 289Z" fill="#c7986e" opacity=".53"/>
+  </g>
 </svg>

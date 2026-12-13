@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { formatDateTime } from "@/shared/lib/format.js";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import {
   enrichAIResult,
   formatAISummary,
@@ -149,12 +150,12 @@ export function AIReportDialog({ open, onClose, analysis, onCopy, onExport }) {
         </section>
 
         <div className="ai-report-toolbar">
-          <button type="button" className="btn-chip" onClick={onCopy}>
+          <Button variant="outline" size="sm" className="btn-chip" onClick={onCopy}>
             {t("common.copy")}
-          </button>
-          <button type="button" className="btn-chip" onClick={onExport}>
+          </Button>
+          <Button variant="outline" size="sm" className="btn-chip" onClick={onExport}>
             {t("common.export")}
-          </button>
+          </Button>
         </div>
 
         {summaryBlocks.length ? (

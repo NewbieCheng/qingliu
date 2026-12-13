@@ -64,3 +64,22 @@ func TestHighConfidenceSuggestedFilters(t *testing.T) {
 		t.Fatalf("got=%#v", got)
 	}
 }
+
+func TestAIStatusAfterManualReview(t *testing.T) {
+	cases := []struct {
+		current, aiLabel, newLabel, want string
+	}{
+		{aiStatusAdopted, "excluded", "included", aiStatusOverridden},  // 人工改标与建议不同
+		{aiStatusSuggested, "pending", "included", aiStatusOverridden}, // 建议未采纳就被人工改走
+		{aiStatusSuggested, "excluded", "excluded", aiStatusAdopted},   // 人工标回与建议相同 = 采纳
+		{aiStatusAdopted, "excluded", "excluded", aiStatusAdopted},     // 已采纳又同标，保持 adopted
+		{aiStatusAdopted, "excluded", "unreviewed", aiStatusNone},      // 人工撤销
+		{aiStatusNone, "", "included", aiStatusNone},                   // 无 AI 建议的行不迁移
+		{aiStatusOverridden, "excluded", "pending", aiStatusOverridden},
+	}
+	for _, c := range cases {
+		if got := aiStatusAfterManualReview(c.current, c.aiLabel, c.newLabel); got != c.want {
+			t.Errorf("(%q,%q,%q) = %q want %q", c.current, c.aiLabel, c.newLabel, got, c.want)
+		}
+	}
+}

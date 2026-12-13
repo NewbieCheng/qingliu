@@ -3,6 +3,7 @@ import { useI18n } from "@/shared/i18n/index.jsx";
 import { navigate } from "@/shared/router/index.js";
 import { formatRelativeTime } from "@/shared/lib/format.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { TrashIcon } from "@/shared/ui/icons.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { clientNextStep } from "../clientStatus.js";
@@ -97,9 +98,9 @@ export function ClientsTable({ clients, canDelete = false, onDeleted }) {
                           : t("clients.delete_admin_only")
                       }
                     >
-                      <button
-                        type="button"
-                        className="btn-outline-danger btn-compact"
+                      <Button
+                        variant="danger"
+                        size="sm"
                         disabled={!canDelete || busy === client.id}
                         aria-disabled={!canDelete}
                         onClick={(event) => {
@@ -110,7 +111,7 @@ export function ClientsTable({ clients, canDelete = false, onDeleted }) {
                       >
                         <TrashIcon size={13} />
                         {busy === client.id ? t("clients.deleting") : t("clients.delete")}
-                      </button>
+                      </Button>
                     </span>
                   </td>
                 </tr>
@@ -126,17 +127,16 @@ export function ClientsTable({ clients, canDelete = false, onDeleted }) {
             <h3>{t("clients.delete_confirm_title", { name: pending.name })}</h3>
             <p>{t("clients.delete_confirm_body")}</p>
             <div className="confirm-actions">
-              <button type="button" className="btn-outline" onClick={() => setPending(null)}>
+              <Button variant="outline" onClick={() => setPending(null)}>
                 {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                className="btn-outline-danger"
+              </Button>
+              <Button
+                variant="danger"
                 disabled={busy === pending.id}
                 onClick={() => void confirmDelete()}
               >
                 {busy === pending.id ? t("clients.deleting") : t("clients.delete_confirm")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

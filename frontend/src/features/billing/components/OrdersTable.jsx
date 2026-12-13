@@ -2,6 +2,7 @@ import { useI18n } from "@/shared/i18n/index.jsx";
 import React from "react";
 import { formatCurrencyFen, formatDateTime } from "@/shared/lib/format.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { SectionTitle } from "@/shared/ui/PageHeader.jsx";
 import { isExpired, orderStatusLabel, remainingText } from "../lib/order.js";
 
@@ -54,12 +55,14 @@ export function OrdersTable({ orders, onResume }) {
                   </td>
                   <td>
                     {order.status === "pending" && !expired ? (
-                      <button
-                        className="ghost order-resume"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="order-resume"
                         onClick={() => onResume(order)}
                       >
                         {t("billing.resume_pay")}
-                      </button>
+                      </Button>
                     ) : (
                       <span className="muted">—</span>
                     )}

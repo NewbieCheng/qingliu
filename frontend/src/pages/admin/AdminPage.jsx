@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Loading } from "@/shared/ui/Loading.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Pagination } from "@/shared/ui/Pagination.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { RefreshIcon, UserPlusIcon } from "@/shared/ui/icons.jsx";
@@ -115,8 +116,9 @@ export function AdminPage() {
             <div className="toolbar admin-section-toolbar">
               <h2>{t("admin.team_members")}</h2>
               <div className="admin-section-toolbar-actions">
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="btn-chip"
                   title={t("admin.refresh_members")}
                   aria-label={t("admin.refresh_members")}
@@ -127,9 +129,9 @@ export function AdminPage() {
                 >
                   <RefreshIcon size={14} />
                   <span>{t("common.refresh")}</span>
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  size="sm"
                   className="btn-chip is-primary-action"
                   title={t("admin.add_member_title")}
                   aria-label={t("admin.add_member")}
@@ -137,7 +139,7 @@ export function AdminPage() {
                 >
                   <UserPlusIcon size={14} />
                   <span>{t("admin.add_member")}</span>
-                </button>
+                </Button>
               </div>
             </div>
             {!users && !error && (

@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useId, useRef, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { ChevronDownIcon } from "@/shared/ui/icons.jsx";
 
@@ -28,6 +28,8 @@ export function FoldPanel({
   const seededRef = useRef(false);
   const initialOpenRef = useRef(Boolean(defaultOpen));
   const [open, setOpen] = useState(initialOpenRef.current);
+  // useId 含冒号，拼到 id 里作 DOM 标识没问题，但 CSS 选择器会踩坑，先剥掉。
+  const bodyId = `${useId().replace(/:/g, "")}-body`;
 
   const setDetailsRef = useCallback((node) => {
     detailsRef.current = node;
@@ -42,7 +44,7 @@ export function FoldPanel({
       className={`fold-panel${className ? ` ${className}` : ""}`}
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="fold-panel-summary">
+      <summary className="fold-panel-summary" aria-expanded={open} aria-controls={bodyId}>
         <span className="fold-panel-title">
           {title}
           {badge}
@@ -65,7 +67,7 @@ export function FoldPanel({
           {open ? t("common.collapse") : t("common.expand")}
         </span>
       </summary>
-      <div className="fold-panel-body">{children}</div>
+      <div id={bodyId} className="fold-panel-body">{children}</div>
     </details>
   );
 }

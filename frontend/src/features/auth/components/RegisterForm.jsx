@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { api } from "@/shared/api/client.js";
 import { navigate } from "@/shared/router/index.js";
 import { toast } from "@/shared/ui/toast-api.js";
@@ -31,6 +32,7 @@ export function RegisterForm({ onDone }) {
   // 凭据一次性有效，用完即焚，不存在表单里。
   const [challengeOpen, setChallengeOpen] = useState(false);
   const cooldownTimer = useRef(null);
+  const tabRefs = useRef([]);
 
   useEffect(
     () => () => {
@@ -86,13 +88,38 @@ export function RegisterForm({ onDone }) {
     }
   }
 
+  // 页签键盘模式（APG automatic activation）：方向键移动并选中，Home/End 到首尾，
+  // roving tabIndex 只让选中页签留在 Tab 序列里；点击行为不变。
+  function onTabListKeyDown(event) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const order = ["personal", "enterprise"];
+    const current = order.indexOf(intent);
+    let nextIndex = current;
+    if (event.key === "ArrowRight") nextIndex = (current + 1) % order.length;
+    else if (event.key === "ArrowLeft") nextIndex = (current - 1 + order.length) % order.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = order.length - 1;
+    setIntent(order[nextIndex]);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
   return (
     <>
-      <div className="auth-tabs" role="tablist" aria-label={t("auth.register_identity")}>
+      <div
+        className="auth-tabs"
+        role="tablist"
+        aria-label={t("auth.register_identity")}
+        onKeyDown={onTabListKeyDown}
+      >
         <button
+          ref={(node) => { tabRefs.current[0] = node; }}
+          id="auth-register-tab-personal"
           type="button"
           role="tab"
           aria-selected={intent === "personal"}
+          aria-controls="auth-register-panel"
+          tabIndex={intent === "personal" ? 0 : -1}
           className={`auth-tab ${intent === "personal" ? "is-active" : ""}`}
           onClick={() => setIntent("personal")}
         >
@@ -100,9 +127,13 @@ export function RegisterForm({ onDone }) {
           {t("auth.register_personal")}
         </button>
         <button
+          ref={(node) => { tabRefs.current[1] = node; }}
+          id="auth-register-tab-enterprise"
           type="button"
           role="tab"
           aria-selected={intent === "enterprise"}
+          aria-controls="auth-register-panel"
+          tabIndex={intent === "enterprise" ? 0 : -1}
           className={`auth-tab ${intent === "enterprise" ? "is-active" : ""}`}
           onClick={() => setIntent("enterprise")}
         >
@@ -111,6 +142,11 @@ export function RegisterForm({ onDone }) {
         </button>
       </div>
 
+      <div
+        role="tabpanel"
+        id="auth-register-panel"
+        aria-labelledby={intent === "personal" ? "auth-register-tab-personal" : "auth-register-tab-enterprise"}
+      >
       {intent === "enterprise" ? (
         <EnterpriseApplyPanel />
       ) : (
@@ -177,9 +213,9 @@ export function RegisterForm({ onDone }) {
                 autoComplete="one-time-code"
                 placeholder={t("auth.code_placeholder")}
               />
-              <button type="button" onClick={requestCode} disabled={sending || cooldown > 0}>
+              <Button type="button" variant="outline" onClick={requestCode} disabled={sending || cooldown > 0}>
                 {sending ? t("auth.sending") : cooldown > 0 ? t("auth.resend_in", { seconds: cooldown }) : codeSent ? t("auth.resend") : t("auth.send_code")}
-              </button>
+              </Button>
             </div>
           </label>
 
@@ -241,9 +277,10 @@ export function RegisterForm({ onDone }) {
             {t("auth.register_note")}
           </p>
 
-          <button className="auth-submit">{t("auth.register_button")}</button>
+          <Button type="submit" size="lg" className="auth-submit">{t("auth.register_button")}</Button>
         </Form>
       )}
+      </div>
 
       <CaptchaChallenge
         open={challengeOpen}

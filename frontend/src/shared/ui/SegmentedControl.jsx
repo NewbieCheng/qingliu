@@ -36,6 +36,7 @@ export function SegmentedControl({
             title={option.hint || undefined}
           >
             <input
+              className="ql-segment-input"
               type="radio"
               name={name}
               value={option.value}

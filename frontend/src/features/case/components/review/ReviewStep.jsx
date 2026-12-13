@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FileTextIcon, PlusIcon, XIcon } from "@/shared/ui/icons.jsx";
 import { Pagination } from "@/shared/ui/Pagination.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { FoldPanel } from "@/shared/ui/FoldPanel.jsx";
 import { AIAnalysisPanel } from "@/features/ai-analysis/index.js";
 import { AccountingSummary } from "../AccountingSummary.jsx";
@@ -105,9 +106,10 @@ export function ReviewStep({
               variant="toolbar"
             />
             <div className="review-rules-wrap" ref={rulesWrapRef}>
-              <button
-                type="button"
-                className={`btn-outline btn-compact${rulesOpen ? " is-active" : ""}`}
+              <Button
+                variant="outline"
+                size="sm"
+                className={rulesOpen ? "is-active" : ""}
                 aria-expanded={rulesOpen}
                 aria-haspopup="dialog"
                 onClick={() => setRulesOpen((value) => !value)}
@@ -117,7 +119,7 @@ export function ReviewStep({
                 {relatedCount > 0 ? (
                   <em className="fold-panel-badge">{relatedCount}</em>
                 ) : null}
-              </button>
+              </Button>
               {rulesOpen ? (
                 <div
                   className="review-rules-pop ql-secondary-pop"
@@ -146,9 +148,9 @@ export function ReviewStep({
                 })
               }
             />
-            <button
-              type="button"
-              className="btn-outline btn-compact"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setAddOpen((value) => !value)}
             >
               {addOpen ? (
@@ -162,7 +164,7 @@ export function ReviewStep({
                   {t("review.add_row")}
                 </>
               )}
-            </button>
+            </Button>
           </>
         }
       >
@@ -203,21 +205,19 @@ export function ReviewStep({
               aria-label={t("case.review.ai_group")}
             >
               {highAI.length > 0 ? (
-                <button
-                  type="button"
-                  className="primary btn-compact"
+                <Button
+                  size="sm"
                   disabled={data.busy || !onAIAdopt}
                   onClick={() => onAIAdopt?.()}
                 >
                   {t("case.review.adopt_ai_suggestions", {
                     count: highAI.length,
                   })}
-                </button>
+                </Button>
               ) : null}
               {adoptedAI.length > 0 ? (
-                <button
-                  type="button"
-                  className="ghost"
+                <Button
+                  variant="ghost"
                   disabled={data.busy || !onAIRevoke}
                   onClick={() =>
                     onAIRevoke?.(
@@ -229,7 +229,7 @@ export function ReviewStep({
                   }
                 >
                   {t("case.review.revoke_ai_adoption")}
-                </button>
+                </Button>
               ) : null}
             </div>
           ) : null}

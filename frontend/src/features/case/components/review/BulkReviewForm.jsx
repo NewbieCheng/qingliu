@@ -1,5 +1,6 @@
 import React from "react";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Select } from "@/shared/ui/FormRow.jsx";
 import { REVIEW_OPTIONS } from "../../constants.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
@@ -32,13 +33,13 @@ export function BulkReviewForm({ selectedCount, busy, onSave }) {
           placeholder={t("review.bulk_reason_placeholder")}
           required
         />
-        <button
-          className="primary btn-compact"
+        <Button
+          size="sm"
           disabled={busy || !selectedCount}
           type="submit"
         >
           {t("review.bulk_submit")}
-        </button>
+        </Button>
       </div>
     </Form>
   );

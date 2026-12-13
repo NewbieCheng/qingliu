@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { formatCurrencyFen, formatNumber } from "@/shared/lib/format.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import {
   filterSkusByAudience,
   ineligibleLabel,
@@ -114,13 +115,12 @@ function SkuCard({ sku, busy, onChoose, t }) {
           <li key={feature}>{feature}</li>
         ))}
       </ul>
-      <button
-        className="primary"
+      <Button
         disabled={disabled}
         onClick={() => onChoose(sku)}
       >
         {buttonLabel}
-      </button>
+      </Button>
     </article>
   );
 }

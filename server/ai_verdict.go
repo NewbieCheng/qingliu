@@ -12,10 +12,10 @@ import (
 
 func verdictPrompt(name string, kind DocKind, meta Object) string {
 	summary := Object{
-		"status": str(meta, "status"),
-		"rows":   integer(meta["rows"]),
-		"issues": list(meta["issues"]),
-		"method": str(meta, "method"),
+		"status":       str(meta, "status"),
+		"rows":         integer(meta["rows"]),
+		"issues":       list(meta["issues"]),
+		"method":       str(meta, "method"),
 		"form_verdict": str(meta, "form_verdict"),
 	}
 	return strings.TrimSpace(`你是清流上传解析的质检裁判。只输出 JSON，不要解释、不要围栏：

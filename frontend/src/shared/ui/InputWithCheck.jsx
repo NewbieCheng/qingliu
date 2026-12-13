@@ -7,17 +7,19 @@ export function InputWithCheck({
   checked = false,
   onToggle,
   checkLabel = "确认本行",
+  disabled = false,
   ...rest
 }) {
   return (
     <span className={`ql-input-check${checked ? " is-checked" : ""}`}>
-      <input {...rest} />
+      <input disabled={disabled} {...rest} />
       <button
         type="button"
         className="ql-check-btn"
         aria-pressed={!!checked}
         aria-label={checkLabel}
         title={checkLabel}
+        disabled={disabled}
         onClick={onToggle}
       >
         <CheckIcon size={13} />

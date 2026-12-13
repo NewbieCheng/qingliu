@@ -429,7 +429,9 @@
   padding-right: 44px;
 }
 
-.auth-eye {
+/* 眼睛按钮已走 Button(ghost/icon)：用两段类名压过 redesign 的 button.ghost
+   padding（0,2,0 > 0,1,1），34px 框内不被横向 padding 挤扁图标。 */
+.auth-input-wrap .auth-eye {
   position: absolute;
   top: 50%;
   right: 5px;
@@ -438,6 +440,7 @@
   place-items: center;
   width: 34px;
   height: 34px;
+  min-height: 34px;
   padding: 0;
   border: 0;
   border-radius: 2px;
@@ -445,13 +448,13 @@
   color: #7c8a83;
 }
 
-.auth-eye:hover {
+.auth-input-wrap .auth-eye:hover {
   background: rgba(30, 74, 64, 0.06);
   color: var(--ql-forest);
 }
 
-.auth-eye:focus-visible {
-  outline: none;
+.auth-input-wrap .auth-eye:focus-visible {
+  outline: 2px solid rgba(30, 74, 64, 0.55);
   outline-offset: 1px;
 }
 
@@ -875,6 +878,7 @@
   place-items: center;
   padding: clamp(12px, 3vw, 24px);
   background: rgba(11, 27, 23, 0.62);
+  backdrop-filter: blur(6px);
   animation: auth-scrim 0.2s ease-out both;
 }
 
@@ -883,12 +887,11 @@
   width: min(560px, 100%);
   max-height: calc(100vh - 32px);
   overflow-y: auto;
-  padding: 20px clamp(16px, 2.4vw, 24px) 18px;
+  padding: 26px clamp(20px, 2.6vw, 30px) 24px;
   border: 1px solid var(--ql-line);
-  border-top: 2px solid var(--ql-copper);
-  border-radius: 2px;
+  border-radius: var(--r-xl, 26px);
   background: var(--ql-surface);
-  box-shadow: 0 24px 60px -18px rgba(11, 27, 23, 0.55);
+  box-shadow: inset 0 3px 0 var(--ql-copper), 0 24px 60px -18px rgba(11, 27, 23, 0.55);
   animation: auth-sheet-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -902,7 +905,7 @@
 .auth-modal-head h2 {
   margin: 0;
   font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ql-ink);
@@ -911,12 +914,12 @@
 .auth-modal-close {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   flex: none;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 2px;
+  border-radius: var(--r-full, 999px);
   background: transparent;
   color: #6b7a72;
 }
@@ -927,8 +930,14 @@
   color: var(--ql-ink);
 }
 
+/* 关闭/幽灵按钮走 Button 后焦点环来自 redesign 的 button.primary:focus-visible
+   阴影（primary）或全局 :focus-visible；这里不再 outline:none 吞掉它。 */
 .auth-modal-close:focus-visible,
-.auth-ghost:focus-visible,
+.auth-ghost:focus-visible {
+  outline: 2px solid rgba(30, 74, 64, 0.55);
+  outline-offset: 2px;
+}
+
 .auth-modal-primary:focus-visible {
   outline: none;
   outline-offset: 2px;
@@ -952,22 +961,23 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 4px 9px 4px 5px;
+  padding: 6px 14px 6px 7px;
   border: 1px solid #e7d3bd;
-  border-radius: 2px;
+  border-radius: var(--r-full, 999px);
   background: #fbf5ec;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 600;
   color: #8a5a2c;
 }
 
 .auth-step-no {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  border-radius: 2px;
+  width: 19px;
+  height: 19px;
+  border-radius: var(--r-full, 999px);
   background: rgba(155, 106, 67, 0.16);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: #8a5a2c;
 }
@@ -985,7 +995,8 @@
 }
 
 .auth-step--single {
-  padding: 4px 10px;
+  padding: 8px 16px;
+  font-size: 14px;
 }
 
 .auth-modal-progress {
@@ -1009,11 +1020,12 @@
   min-width: 0;
   align-items: center;
   justify-content: center;
-  min-height: 220px;
+  min-height: 240px;
   overflow: hidden;
   border: 1px solid #e2e7de;
-  border-radius: 2px;
+  border-radius: var(--r-lg, 18px);
   background: #fff;
+  box-shadow: inset 0 1px 3px rgba(21, 63, 55, 0.07), var(--shadow-sm, 0 1px 2px rgba(27,36,33,.05));
   cursor: crosshair;
 }
 
@@ -1038,8 +1050,20 @@
   height: auto;
   min-height: 38px;
   padding: 0;
+  border-radius: var(--r-md, 12px);
+  border: 1px solid var(--ql-line);
+  background: #fff;
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(27,36,33,.05));
+  color: var(--ql-muted);
   display: grid;
   place-items: center;
+}
+
+.auth-challenge-refresh:hover:not(:disabled) {
+  border-color: var(--ql-forest);
+  color: var(--ql-forest-deep);
+  background: var(--ql-surface-2);
+  transform: none;
 }
 
 .auth-pick-check {
@@ -1072,7 +1096,11 @@
 }
 
 .auth-modal-error {
-  margin: 10px 0 0;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(180, 69, 47, 0.28);
+  border-radius: var(--r-md, 12px);
+  background: #fbeeea;
   font-size: 12.5px;
   line-height: 1.6;
   color: #a63f2a;
@@ -1082,7 +1110,7 @@
   height: 38px;
   padding: 0 13px;
   border: 1px solid #d8dfd2;
-  border-radius: 2px;
+  border-radius: var(--r-md, 12px);
   background: #fff;
   color: #4d5b54;
   font-size: 12.5px;
@@ -1101,12 +1129,13 @@
   height: 38px;
   padding: 0 15px;
   border: 1px solid var(--ql-forest);
-  border-radius: 2px;
+  border-radius: var(--r-md, 12px);
   background: var(--ql-forest);
   color: #fff;
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
+  box-shadow: var(--shadow-sm, 0 1px 2px rgba(27,36,33,.05));
 }
 
 .auth-modal-primary:hover:not(:disabled) {

@@ -4,6 +4,7 @@ import { Form } from "@/shared/ui/Form.jsx";
 import { FormRow, Select } from "@/shared/ui/FormRow.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { ShieldIcon } from "@/shared/ui/icons.jsx";
 
@@ -25,14 +26,15 @@ export function CaseAdminGrant({ onGrant, onError }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="btn-compact case-grant-trigger"
+      <Button
+        variant="outline"
+        size="sm"
+        className="case-grant-trigger"
         onClick={() => void openDialog()}
       >
         <ShieldIcon size={12} />
         {t("case.grant.trigger")}
-      </button>
+      </Button>
       {open ? (
         <Modal
           title={t("case.grant.title")}
@@ -68,14 +70,13 @@ export function CaseAdminGrant({ onGrant, onError }) {
               </Select>
             </FormRow>
             <ModalActions>
-              <button
-                type="button"
-                className="ghost"
+              <Button
+                variant="ghost"
                 onClick={() => setOpen(false)}
               >
                 {t("common.cancel")}
-              </button>
-              <button className="primary">{t("case.grant.save_permission")}</button>
+              </Button>
+              <Button type="submit">{t("case.grant.save_permission")}</Button>
             </ModalActions>
           </Form>
         </Modal>

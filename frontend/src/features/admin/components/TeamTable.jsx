@@ -1,6 +1,7 @@
 import React from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { BanIcon, PlayIcon, TrashIcon } from "@/shared/ui/icons.jsx";
 
 export function TeamTable({
@@ -47,8 +48,10 @@ export function TeamTable({
               ? t("admin.disable_account")
               : t("admin.reenable_account");
             const toggleButton = (
-              <button
+              <Button
                 type="submit"
+                variant={user.active ? "danger" : "outline"}
+                size="sm"
                 className={`btn-chip${user.active ? " is-danger" : " is-ok"}`}
                 title={title}
                 aria-label={title}
@@ -56,7 +59,7 @@ export function TeamTable({
               >
                 {user.active ? <BanIcon size={14} /> : <PlayIcon size={14} />}
                 <span>{label}</span>
-              </button>
+              </Button>
             );
 
             return (
@@ -76,8 +79,9 @@ export function TeamTable({
                 <td className="col-actions">
                   <div className="admin-row-actions">
                     {locked ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant={user.active ? "danger" : "outline"}
+                        size="sm"
                         className={`btn-chip${user.active ? " is-danger" : " is-ok"}`}
                         disabled
                         title={t("admin.toggle_locked_hint")}
@@ -89,15 +93,16 @@ export function TeamTable({
                           <PlayIcon size={14} />
                         )}
                         <span>{label}</span>
-                      </button>
+                      </Button>
                     ) : (
                       <Form success="" onSave={() => onToggle(user.id)}>
                         {toggleButton}
                       </Form>
                     )}
                     {locked ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="danger"
+                        size="sm"
                         className="btn-chip is-danger"
                         disabled
                         title={t("admin.delete_locked_hint")}
@@ -105,10 +110,11 @@ export function TeamTable({
                       >
                         <TrashIcon size={14} />
                         <span>{t("admin.delete")}</span>
-                      </button>
+                      </Button>
                     ) : (
-                      <button
-                        type="button"
+                      <Button
+                        variant="danger"
+                        size="sm"
                         className="btn-chip is-danger"
                         title={t("admin.delete_hint")}
                         aria-label={t("admin.delete_aria", {
@@ -118,7 +124,7 @@ export function TeamTable({
                       >
                         <TrashIcon size={14} />
                         <span>{t("admin.delete")}</span>
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </td>

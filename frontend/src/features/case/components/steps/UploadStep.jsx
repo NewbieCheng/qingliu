@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
 import { UploadDropzone } from "@/shared/ui/UploadDropzone.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { ParseRecordsPanel } from "../ParseRecordsPanel.jsx";
@@ -64,12 +65,12 @@ export function UploadStep({ data, onUpload, onCommitParsed, onReparsed, onNext 
         ) : null}
         <div className="form-footer">
           <div className="actions-end">
-            <button type="button" className="btn-chip" onClick={onNext}>
+            <Button variant="outline" size="sm" className="btn-chip" onClick={onNext}>
               {t("upload.next_step")}
-            </button>
-            <button className="primary" disabled={data.busy || Boolean(progress)}>
+            </Button>
+            <Button type="submit" disabled={data.busy || Boolean(progress)}>
               {t("upload.btn_start")}
-            </button>
+            </Button>
           </div>
         </div>
       </Form>

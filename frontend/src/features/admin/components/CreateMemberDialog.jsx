@@ -3,6 +3,7 @@ import { useI18n } from "@/shared/i18n/index.jsx";
 import { Field, Form } from "@/shared/ui/Form.jsx";
 import { Select } from "@/shared/ui/Select.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 import { UserPlusIcon } from "@/shared/ui/icons.jsx";
 
@@ -61,13 +62,13 @@ export function CreateMemberDialog({ open, onClose, onCreate }) {
           </Field>
         </div>
         <ModalActions>
-          <button type="button" className="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button type="submit" className="primary btn-with-icon">
+          </Button>
+          <Button type="submit" className="btn-with-icon">
             <UserPlusIcon size={15} />
             <span>{t("admin.create_submit")}</span>
-          </button>
+          </Button>
         </ModalActions>
       </Form>
     </Modal>

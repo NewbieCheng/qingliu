@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 
 // 企业注册：与「今天不加班」工作台同一套线下开通流程。
@@ -160,12 +161,12 @@ export function EnterpriseApplyPanel() {
       </div>
 
       <div className="auth-enterprise-actions">
-        <button type="button" className="auth-submit auth-enterprise-apply" onClick={onApply}>
+        <Button type="button" variant="primary" size="lg" className="auth-submit auth-enterprise-apply" onClick={onApply}>
           {t("enterprise.submit")}
-        </button>
-        <button type="button" className="auth-ghost auth-enterprise-copy" onClick={onCopyInfo}>
+        </Button>
+        <Button type="button" variant="ghost" size="lg" className="auth-ghost auth-enterprise-copy" onClick={onCopyInfo}>
           {t("enterprise.copy")}
-        </button>
+        </Button>
       </div>
 
       {wechatOpen && (
@@ -183,8 +184,10 @@ export function EnterpriseApplyPanel() {
           >
             <header className="auth-modal-head">
               <h2 id="auth-wechat-title">{t("enterprise.wechat_title")}</h2>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 className="auth-modal-close"
                 aria-label={t("common.close")}
                 onClick={() => setWechatOpen(false)}
@@ -192,7 +195,7 @@ export function EnterpriseApplyPanel() {
                 <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
                   <path d="m5 5 10 10M15 5 5 15" />
                 </svg>
-              </button>
+              </Button>
             </header>
 
             <p className="auth-modal-reason">
@@ -208,32 +211,37 @@ export function EnterpriseApplyPanel() {
             <div className="auth-wechat-card">
               <span className="auth-wechat-label">{t("auth.wechat_support")}</span>
               <span className="auth-wechat-id">{WECHAT_ID}</span>
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 className="auth-verify-btn"
                 onClick={() => void copyText(WECHAT_ID, t("auth.wechat_copied"))}
               >
                 {t("auth.copy_wechat")}
-              </button>
+              </Button>
             </div>
 
             <div className="auth-wechat-footer">
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="lg"
                 className="auth-ghost auth-enterprise-copy"
                 onClick={() => {
                   if (validated) void copyText(buildCopyText(validated), t("enterprise.info_copied"));
                 }}
               >
                 {t("enterprise.copy")}
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
                 className="auth-modal-primary"
                 onClick={() => setWechatOpen(false)}
               >
                 {t("auth.got_it")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

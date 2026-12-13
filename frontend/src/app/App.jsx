@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/features/auth/index.js";
 import { SpaceSwitcher } from "@/features/profile/index.js";
 import { Loading } from "@/shared/ui/Loading.jsx";
@@ -109,7 +109,9 @@ function Workspace() {
         }}
         spaceSwitcher={spaceSwitcher}
       >
-        <Page {...params} user={user} />
+        <Suspense fallback={<Loading text={t("app.loading")} />}>
+          <Page {...params} user={user} />
+        </Suspense>
       </WorkspaceShell>
       {passwordOpen && (
         <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />

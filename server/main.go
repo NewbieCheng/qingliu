@@ -49,8 +49,8 @@ type App struct {
 	static string
 	// pools 是按代价分的请求准入档，见 pool.go：静态资源与 /health 不入池，
 	// 只有真吃 CPU/内存/上游等待的请求才排队，满池先等再 503。
-	pools  requestPools
-	wb     wbConfig
+	pools requestPools
+	wb    wbConfig
 	// pricing 缓存工作台「财务 → 解析计价」的三档单价，见 pricing.go。
 	pricing parsePricingCache
 	// spaceNames 缓存空间 (kind:id) → 显示名与角色标签。
@@ -192,6 +192,7 @@ func (a *App) route(fn func(*request)) http.HandlerFunc {
 		fn(q)
 	}
 }
+
 // admin 只保留一个薄壳，判定交给 permissions.go。
 //
 // 改造前它读 ql_users.role（清流自己的三档字符串），于是工作台上被降成
@@ -345,7 +346,7 @@ func (a *App) mux() http.Handler {
 				"service_code": "qingliu", "service_role": q.user["service_role"],
 				// 权限码快照（工作台 RBAC 的投影）。前端按它显示/隐藏操作，
 				// 服务端每个写接口仍然各判一次（q.can）。
-				"permissions": q.permissionList(),
+				"permissions":       q.permissionList(),
 				"workbench_user_id": q.user["workbench_user_id"], "email": q.user["wb_email"],
 				"workbench_linked": integer(q.user["workbench_user_id"]) > 0,
 				// 当前空间：工作台契约里的 kind（personal|team|platform）+ id。
@@ -975,6 +976,19 @@ func (a *App) mux() http.Handler {
 				must(e)
 			}
 			must(tx.Commit())
+			// 人工改标后同步 AI 状态：与建议不同记 overridden（前端「已改标」），相同记 adopted，撤销清 none。
+			for tid, label := range changes {
+				raw := s.one("SELECT payload FROM ql_transactions WHERE id=? AND customer_id=?", tid, cid)
+				if raw == nil {
+					continue
+				}
+				payload := obj(str(raw, "payload"))
+				next := aiStatusAfterManualReview(str(payload, "ai_status"), str(payload, "ai_label"), label)
+				if next != str(payload, "ai_status") {
+					payload["ai_status"] = next
+					s.exec("UPDATE ql_transactions SET payload=? WHERE id=? AND customer_id=?", js(payload), tid, cid)
+				}
+			}
 			s.bump(cid)
 			q.event(cid, "review_transactions", fmt.Sprint(len(changes)))
 			q.json(Object{"ok": true})

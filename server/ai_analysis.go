@@ -14,8 +14,6 @@ import (
 // AI 分析走 ql_jobs 队列（kind=ai_analysis），不再直接起裸 goroutine：
 // 进程重启可恢复、同一客户不会并发跑两份、阶段进度可以持久化给前端展示。
 
-const aiAnalysisTimeout = 10 * time.Minute
-
 // analyzePercent 把工作台返回的阶段映射到展示进度。这些数字只用于提示，
 // 模型内部进度不可观测，所以只按已知阶段推进，不做假动画。
 func analyzeStageProgress(stage string) (int, string) {

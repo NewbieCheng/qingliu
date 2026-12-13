@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "@/shared/ui/toast-api.js";
 import { CopyIcon } from "@/shared/ui/icons.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Link } from "@/shared/router/index.js";
 import {
   getCase,
@@ -130,9 +131,9 @@ export function ParsePage({ cid }) {
               />
             </label>
           ) : null}
-          <button type="button" className="primary" disabled={busy} onClick={handleParse}>
+          <Button variant="warning" disabled={busy} onClick={handleParse}>
             {busy ? "解析中…" : "开始解析"}
-          </button>
+          </Button>
           {error ? <p className="error" role="alert">{error}</p> : null}
         </div>
         <div className="parse-output">
@@ -140,13 +141,12 @@ export function ParsePage({ cid }) {
             <>
               {result.note ? <p className="muted">{result.note}</p> : null}
               <div className="parse-actions">
-                <button
-                  type="button"
-                  className="btn-outline"
+                <Button
+                  variant="outline"
                   onClick={() => navigator.clipboard?.writeText(result.markdown || "")}
                 >
             <CopyIcon size={14} />复制结果
-                </button>
+                </Button>
               </div>
               <iframe
                 title="解析结果"

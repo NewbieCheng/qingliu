@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { LazyMotion, domAnimation, motion, useReducedMotion } from "motion/react";
 import { useStoredFlag } from "@/shared/hooks/useStoredFlag.js";
 import { Sidebar } from "./Sidebar.jsx";
 import { Topbar } from "./Topbar.jsx";
@@ -72,6 +73,8 @@ export function WorkspaceShell({
   }, []);
 
   const effectiveCollapsed = phone ? true : narrow ? !forceExpand : railCollapsed;
+  // 页面过渡：路径变化时内容区短暂上浮淡入（motion 接线，尊重 reduced-motion）。
+  const reduceMotion = useReducedMotion();
 
   function toggleRail() {
     if (phone) return;
@@ -104,7 +107,17 @@ export function WorkspaceShell({
           onToggleRail={toggleRail}
           hideRailToggle={phone}
         />
-          <div className="page-wrap">{children}</div>
+          <LazyMotion features={domAnimation} strict={false}>
+            <motion.div
+              key={pathname}
+              className="page-wrap"
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {children}
+            </motion.div>
+          </LazyMotion>
           <footer>{t("layout.footer_disclaimer")}</footer>
         </div>
         {phone ? (

@@ -4,7 +4,7 @@
 **账号真相在工作台**：登录/计费/支付全部经 `WORKBENCH_BASE_URL` 代理，本仓不建独立账号支付库。
 
 ## 一、技术栈与边界
-- **前端**：React 19 + Vite 7，原生 CSS，ESM JavaScript（不上 TS，不引任何 UI/路由/状态/请求库，包管理 pnpm）。
+- **前端**：React 19 + Vite 7，原生 CSS，ESM JavaScript（不上 TS；不引路由/状态/请求库与整包 UI 框架如 Ant/MUI，包管理 pnpm）。**例外（2026 UI 升级业主批准）**：无头原语 Radix、`lucide-react` 图标、`motion` 动效与 shadcn 范式工具（`cn`/CVA）可引，样式仍以 `tokens.css` 令牌 + `redesign.css` 收敛层为准，见 [DESIGN.md](DESIGN.md)。
 - **后端**：Go 1.26 + 标准库 `net/http`（不用 Web 框架/ORM）。后台长任务由进程内单执行器处理（`worker.go` + `ql_jobs`），不引 Redis/MQ。
 - **存储**：MySQL 8（库 `qingliu`，表前缀 `ql_`，不与工作台共用）；文件存 `DATA_DIR` + QLGO1（AES-256-GCM，`VAULT_KEY`），必须走 Store 读写。
 - **产物与凭据**：`frontend/dist` 是构建产物，改源码后必须重新构建；密钥与私钥只存 `.secrets/`，严禁入库。
@@ -47,3 +47,11 @@
 ## 五、开工流程与交付
 1. **读**：本文与 `docs/00-项目总览.md` → 2. **定位**：代码与符号查询优先用 CodeGraph（`codegraph query/explore/node/callers`）定位符号与调用链，不凭猜改文件 → 3. **复述**：确认需求与改动清单 → 4. **最小改动**：只改点名处 → 5. **自检**：跑第 `三` 节验证命令 → 6. **交付**：如实说明修改范围与验证状态。默认**只改本地**，不自动提交发布。
 核心文档索引：[00-项目总览](docs/00-项目总览.md)、[01-前端开发](docs/01-前端开发.md)、[02-后端开发](docs/02-后端开发.md)、[03-数据模型](docs/03-数据模型.md)、[04-接口清单](docs/04-接口清单.md)、[05-部署与运维](docs/05-部署与运维.md)。
+
+## 六、UI 规范化（2026，改界面前必读）
+
+1. **视觉唯一事实源 = [DESIGN.md](DESIGN.md)**（色彩/字号/间距/圆角/阴影/按钮矩阵）；令牌在 `shared/styles/tokens.css`，全局收敛在 `redesign.css`，禁止在组件里另立颜色或裸字号/裸间距。
+2. **按钮只用 `shared/ui/Button.jsx`**（variant × size 矩阵见 DESIGN.md）：花钱类 `warning`、删除 `danger` 且必二次确认、一屏一个 `primary`。存量 `.primary/.btn-outline*` 由 redesign 垫片同规格，迁完即删。
+3. **弹层**：新弹层优先 Radix `shared/ui/Dialog.jsx`；选择类沿用存量 `Select`（勿重造）；提示用 `Tooltip.jsx`（200ms），原生 `title` 仅作兜底。
+4. **代码卫生**：源码树禁止 `.bak` 备份文件（用 git 回滚）；后端整理零行为变化（gofmt/死代码需引用证据），禁止搬包改名与改接口语义，结构性重构单独立项。
+5. 本轮范围与逐面板验收见 [13-UI升级改造计划](docs/13-UI升级改造计划.md) §7。

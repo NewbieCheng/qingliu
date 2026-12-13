@@ -17,7 +17,7 @@ import (
 func sweepStaleJobs(s *Store) {
 	// 按 kind 各自 stale，禁止单常量误杀长视觉 / 放过卡死的短任务。
 	rows := s.query(
-		"SELECT id,customer_id,user_id,kind,payload,space_kind,space_id FROM ql_jobs WHERE status IN ('queued','running') AND created < DATE_SUB(NOW(6), INTERVAL ("+jobStaleSQLInterval()+") MINUTE)",
+		"SELECT id,customer_id,user_id,kind,payload,space_kind,space_id FROM ql_jobs WHERE status IN ('queued','running') AND created < DATE_SUB(NOW(6), INTERVAL (" + jobStaleSQLInterval() + ") MINUTE)",
 	)
 	for _, job := range rows {
 		jid := str(job, "id")
@@ -36,7 +36,8 @@ func sweepStaleJobs(s *Store) {
 	}
 }
 
-func workerLoop(ctx context.Context, s *Store, app *App) {	conn, e := s.db.Conn(ctx)
+func workerLoop(ctx context.Context, s *Store, app *App) {
+	conn, e := s.db.Conn(ctx)
 	if e != nil {
 		if ctx.Err() == nil {
 			log.Fatal("worker connection unavailable")

@@ -27,7 +27,7 @@ export function LoginPage() {
           <div className="auth-cover-inner">
             <header className="auth-brand">
               <img
-                src="/qingliu-icon.svg"
+                src="/qingliu-icon-128.png"
                 alt=""
                 aria-hidden="true"
                 className="auth-brand-mark"

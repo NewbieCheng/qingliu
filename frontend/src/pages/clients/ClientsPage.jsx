@@ -5,6 +5,8 @@ import { Pagination } from "@/shared/ui/Pagination.jsx";
 import { SearchInput } from "@/shared/ui/SearchInput.jsx";
 import { EmptyState } from "@/shared/ui/EmptyState.jsx";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
+import { PageHeader } from "@/shared/ui/PageHeader.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { RefreshIcon } from "@/shared/ui/icons.jsx";
 import { invalidateClients, queryClients } from "@/app/queries/index.js";
 import { isQingliuAdmin } from "@/shared/lib/constants.js";
@@ -54,23 +56,11 @@ export function ClientsPage({ user }) {
 
   return (
     <main className="clients-page">
-      <div className="card">
-        <div className="toolbar clients-toolbar">
-          <div className="toolbar-start">
-            <SegmentedControl
-              aria-label={t("clients.filter_aria_label")}
-              options={CLIENT_FILTERS.map((option) => ({
-                ...option,
-                label: t(option.labelKey),
-              }))}
-              value={filter}
-              onChange={setFilter}
-            />
-            <span className="muted clients-count">
-              {data ? t("clients.count", { count: data.count }) : "—"}
-            </span>
-          </div>
-          <div className="toolbar-actions">
+      <PageHeader
+        title={t("clients.title")}
+        description={data ? t("clients.count", { count: data.count }) : undefined}
+        actions={
+          <>
             <form
               className="toolbar-search"
               onSubmit={(event) => {
@@ -90,23 +80,33 @@ export function ClientsPage({ user }) {
                 }}
               />
             </form>
-            <button
+            <Button
+              variant="ghost"
               type="button"
-              className="ghost icon-btn"
+              className="icon-btn"
               disabled={refreshing}
               aria-label={t(refreshing ? "clients.refreshing" : "clients.refresh")}
               title={t(refreshing ? "clients.refreshing" : "clients.refresh")}
               onClick={() => void refresh()}
             >
               <RefreshIcon size={15} />
-            </button>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => setCreating(true)}
-            >
-              {t("clients.create")}
-            </button>
+            </Button>
+            <Button onClick={() => setCreating(true)}>{t("clients.create")}</Button>
+          </>
+        }
+      />
+      <div className="card">
+        <div className="toolbar clients-toolbar">
+          <div className="toolbar-start">
+            <SegmentedControl
+              aria-label={t("clients.filter_aria_label")}
+              options={CLIENT_FILTERS.map((option) => ({
+                ...option,
+                label: t(option.labelKey),
+              }))}
+              value={filter}
+              onChange={setFilter}
+            />
           </div>
         </div>
         {error && <p className="error">{error}</p>}
@@ -126,13 +126,9 @@ export function ClientsPage({ user }) {
         {data?.clients.length === 0 && (
           <EmptyState title={t("clients.empty_title")}>
             <p>{t("clients.empty_description")}</p>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => setCreating(true)}
-            >
+            <Button onClick={() => setCreating(true)}>
               {t("clients.create")}
-            </button>
+            </Button>
           </EmptyState>
         )}
         {data && data.clients.length > 0 && visibleClients.length === 0 && (

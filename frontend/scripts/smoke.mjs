@@ -38,7 +38,7 @@ await page.route("**/api/me", (route) =>
     contentType: "application/json",
     body: JSON.stringify({
       csrf: "test-csrf",
-      user: { id: "u1", username: "admin", display: "测试管理员", role: "admin" },
+      user: { id: "u1", username: "admin", display: "测试管理员", role: "admin", kind: "team", space: { kind: "team" } },
     }),
   }),
 );
@@ -149,7 +149,7 @@ await check("login page has accessible form controls", async () => {
 await check("clients page renders and table row is navigable", async () => {
   await page.unroute("**/api/me");
   await page.route("**/api/me", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrf: "test-csrf", user: { id: "u1", username: "admin", display: "测试管理员", role: "admin" } }) }),
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ csrf: "test-csrf", user: { id: "u1", username: "admin", display: "测试管理员", role: "admin", kind: "team", space: { kind: "team" } } }) }),
   );
   await page.goto(base, { waitUntil: "networkidle" });
   await page.waitForSelector(".client-name");
@@ -180,12 +180,12 @@ await check("mobile viewport has no horizontal overflow", async () => {
 await check("admin audit is paginated and cached across revisit", async () => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`${base}/admin`, { waitUntil: "networkidle" });
-  await page.getByText("最近操作记录").waitFor();
+  await page.getByText("最近操作").waitFor();
   const firstCalls = auditCalls;
   await page.getByRole("link", { name: "客户档案" }).click();
   await page.waitForSelector(".client-name");
   await page.getByRole("link", { name: "团队与权限" }).click();
-  await page.waitForSelector("text=最近操作记录");
+  await page.waitForSelector("text=最近操作");
   if (auditCalls !== firstCalls) {
     throw new Error(`audit refetched within TTL: ${firstCalls} -> ${auditCalls}`);
   }

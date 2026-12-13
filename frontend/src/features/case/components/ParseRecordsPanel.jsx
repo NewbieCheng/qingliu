@@ -3,6 +3,7 @@ import { DOCUMENT_STATUS, SOURCES } from "@/shared/lib/constants.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
+import { Button } from "@/shared/ui/Button.jsx";
 import { RefreshIcon } from "@/shared/ui/icons.jsx";
 import { generalParse, reparseBatch } from "../api.js";
 import { ParseDetailDialog } from "./ParseDetailDialog.jsx";
@@ -110,28 +111,28 @@ export function ParseRecordsPanel({ data, onReparsed }) {
           {confirming ? (
             <span className="pr-confirm" role="alert">
               将消耗积分
-              <button type="button" className="btn-outline btn-compact" onClick={() => setConfirming(false)}>
+              <Button variant="outline" size="sm" onClick={() => setConfirming(false)}>
                 取消
-              </button>
-              <button
-                type="button"
-                className="btn-outline-warning btn-compact"
+              </Button>
+              <Button
+                variant="warning"
+                size="sm"
                 disabled={busy}
                 onClick={handleBatchReparse}
               >
                 <RefreshIcon size={13} />{busy ? "提交中…" : `确认 ${selected.size} 份`}
-              </button>
+              </Button>
             </span>
           ) : (
-            <button
-              type="button"
-              className="btn-outline-warning btn-compact"
+            <Button
+              variant="warning"
+              size="sm"
               disabled={busy || selected.size === 0}
               title="重新调用 AI 解析，会消耗积分"
               onClick={() => setConfirming(true)}
             >
               <RefreshIcon size={13} />{selected.size > 0 ? `重新解析 ${selected.size}` : "重新解析"}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -189,9 +190,9 @@ export function ParseRecordsPanel({ data, onReparsed }) {
           本页全选
         </label>
         <div className="pr-pager">
-          <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上一页</button>
+          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上一页</Button>
           <span>{page} / {totalPages}</span>
-          <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>下一页</button>
+          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>下一页</Button>
         </div>
       </div>
 

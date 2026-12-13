@@ -2,6 +2,7 @@ import React from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Field, Form } from "@/shared/ui/Form.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 import { createClient } from "../api.js";
 import { invalidateClients } from "@/app/queries/index.js";
@@ -45,10 +46,10 @@ export function CreateClientDialog({ onClose }) {
             {t("clients.authorization_label")}
           </label>
           <ModalActions className="actions-end">
-            <button type="button" className="btn-outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose}>
               {t("common.cancel")}
-            </button>
-            <button className="primary">{t("clients.create_record")}</button>
+            </Button>
+            <Button type="submit">{t("clients.create_record")}</Button>
           </ModalActions>
         </div>
         <p className="muted form-hint">{t("clients.quick_create_hint")}</p>

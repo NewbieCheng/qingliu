@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { SearchInput } from "@/shared/ui/SearchInput.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { Select } from "@/shared/ui/Select.jsx";
 import { RefreshIcon } from "@/shared/ui/icons.jsx";
 
@@ -54,8 +55,9 @@ export function AuditLogControls({
             </option>
           ))}
         </Select>
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           className="btn-chip"
           disabled={refreshing}
           title={refreshing ? t("admin.audit_refreshing") : t("admin.audit_refresh_title")}
@@ -64,7 +66,7 @@ export function AuditLogControls({
         >
           <RefreshIcon size={14} />
           <span>{refreshing ? t("admin.audit_refreshing") : t("admin.audit_refresh")}</span>
-        </button>
+        </Button>
       </form>
     </div>
   );

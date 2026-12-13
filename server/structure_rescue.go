@@ -35,15 +35,9 @@ func structureRescueModel() string {
 	return structureRescueDefaultModel
 }
 
-// chatReasoningEffort 返回解析链路模型调用的思考等级。
-// 默认 "off"（工作台接受且不转发上游，等价于关闭思考）；个别模型不接受时
-// 用环境变量覆盖。空值表示完全不传该参数（由工作台注入 default_effort）。
-func chatReasoningEffort() string {
-	if v, ok := os.LookupEnv("QL_CHAT_REASONING"); ok {
-		return strings.TrimSpace(v) // 允许设为空串 = 不传
-	}
-	return "off"
-}
+// 思考等级统一走 wbReasoningEffort（wb_limits.go）：QL_CHAT_REASONING 非空覆盖、
+// 空则用工作台后端配置。曾有一份 chatReasoningEffort 因零调用成死代码且空串语义
+// 与活路径相反（空=不传），2026 规范化时删除，解析与流式两条链路共用同一语义。
 
 // classifyModel 是 L2 归类专用模型：归类只看摘要、要快，可用低价快模型。
 // 未配置时回退到 structureRescueModel()，保持行为一致。

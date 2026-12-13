@@ -2,6 +2,7 @@ import React from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { formatCurrencyFen, formatDateTime, formatNumber } from "@/shared/lib/format.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { CheckIcon } from "@/shared/ui/icons.jsx";
 import { orderStatusLabel, remainingMs } from "../lib/order.js";
 
@@ -75,13 +76,12 @@ export function CheckoutPanel({ order, qr, expired, remaining, onDismiss }) {
             />
           )}
           {showDismiss && (
-            <button
-              type="button"
-              className="primary checkout-done"
+            <Button
+              className="checkout-done"
               onClick={onDismiss}
             >
               {t("billing.checkout_done")}
-            </button>
+            </Button>
           )}
         </div>
       )}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { ScrollRegion } from "@/shared/ui/ScrollRegion.jsx";
 import { SplitDock } from "@/shared/ui/SplitDock.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { originalPageURL } from "../../api.js";
 import { loadPageURL } from "@/shared/cache/pageCache.js";
 import "./pdf-preview-pane.css";
@@ -81,15 +82,15 @@ function Viewer({ cid, doc, row, totalPages, onClose, variant }) {
   const toolbar = (
     <>
       <div className="pdf-zoom" role="group" aria-label={t("pdf.zoom_aria")}>
-        <button
-          type="button"
-          className="btn-outline btn-compact"
+        <Button
+          variant="outline"
+          size="sm"
           disabled={zoom <= 0.5}
           title={t("pdf.zoom_out")}
           onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
         >
           −
-        </button>
+        </Button>
         <button
           type="button"
           className="pdf-zoom-value"
@@ -98,33 +99,33 @@ function Viewer({ cid, doc, row, totalPages, onClose, variant }) {
         >
           {Math.round(zoom * 100)}%
         </button>
-        <button
-          type="button"
-          className="btn-outline btn-compact"
+        <Button
+          variant="outline"
+          size="sm"
           disabled={zoom >= 4}
           title={t("pdf.zoom_in")}
           onClick={() => setZoom((z) => Math.min(4, Math.round((z + 0.25) * 100) / 100))}
         >
           +
-        </button>
+        </Button>
       </div>
-      <button
-        type="button"
-        className="btn-outline btn-compact"
+      <Button
+        variant="outline"
+        size="sm"
         disabled={page <= 1}
         onClick={() => setPage((p) => Math.max(1, p - 1))}
       >
         {t("pdf.prev")}
-      </button>
+      </Button>
       <span className="pdf-pane-page">{page} / {total}</span>
-      <button
-        type="button"
-        className="btn-outline btn-compact"
+      <Button
+        variant="outline"
+        size="sm"
         disabled={page >= total}
         onClick={() => setPage((p) => Math.min(total, p + 1))}
       >
         {t("pdf.next")}
-      </button>
+      </Button>
     </>
   );
 

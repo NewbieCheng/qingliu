@@ -4,6 +4,7 @@ import { Select } from "@/shared/ui/FormRow.jsx";
 import { InputWithCheck } from "@/shared/ui/InputWithCheck.jsx";
 import { Switch } from "@/shared/ui/Switch.jsx";
 import { EmptyState } from "@/shared/ui/EmptyState.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { UserPlusIcon } from "@/shared/ui/icons.jsx";
 import { DocumentList } from "../DocumentList.jsx";
 import {
@@ -120,9 +121,10 @@ export function OwnershipStep({ data, onSave, onNext }) {
                 {t("case.docs_stat", { n: docs.length })}
               </small>
               <div className="ownership-family-wrap" ref={familyWrapRef}>
-                <button
-                  type="button"
-                  className={`btn-outline btn-compact${familyOpen ? " is-active" : ""}`}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={familyOpen ? "is-active" : ""}
                   aria-expanded={familyOpen}
                   aria-haspopup="dialog"
                   onClick={() => setFamilyOpen((value) => !value)}
@@ -132,7 +134,7 @@ export function OwnershipStep({ data, onSave, onNext }) {
                   {familyFilled ? (
                     <em className="fold-panel-badge">{t("case.ownership.family_filled")}</em>
                   ) : null}
-                </button>
+                </Button>
                 {/* 不卸载：关掉浮层仍保留输入，提交主表时一起带走 */}
                 <div
                   className="ownership-family-pop ql-secondary-pop"
@@ -184,13 +186,12 @@ export function OwnershipStep({ data, onSave, onNext }) {
                     </Field>
                   </div>
                   <footer className="ql-secondary-pop-foot">
-                    <button
-                      type="button"
-                      className="primary btn-compact"
+                    <Button
+                      size="sm"
                       onClick={() => setFamilyOpen(false)}
                     >
                       {t("case.ownership.family_done")}
-                    </button>
+                    </Button>
                   </footer>
                 </div>
               </div>
@@ -289,22 +290,22 @@ export function OwnershipStep({ data, onSave, onNext }) {
               </table>
             </div>
             {docs.length > VISIBLE_DOCS ? (
-              <button
-                type="button"
-                className="ghost task-toggle"
+              <Button
+                variant="ghost"
+                className="task-toggle"
                 onClick={() => setShowAll((value) => !value)}
               >
                 {showAll
                   ? t("common.collapse")
                   : t("case.ownership.expand_docs", { count: docs.length })}
-              </button>
+              </Button>
             ) : null}
           </div>
 
           <div className="actions-end">
-            <button className="primary" disabled={data.busy}>
+            <Button type="submit" disabled={data.busy}>
               {t("case.ownership.save_continue_review")}
-            </button>
+            </Button>
           </div>
         </Form>
       )}

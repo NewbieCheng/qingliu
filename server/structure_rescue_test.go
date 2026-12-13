@@ -19,8 +19,8 @@ func TestShouldTryWorkbenchOCRTightened(t *testing.T) {
 		t.Fatal("match-failed text PDF must trigger OCR")
 	}
 	if shouldTryWorkbenchOCR(payload, &ParseResult{Meta: Object{
-		"method": "local-ocr",
-		"source": "credit_report",
+		"method":    "local-ocr",
+		"source":    "credit_report",
 		"ocr_pages": 2,
 	}}) {
 		t.Fatal("credit reports must not force OCR for missing rows")

@@ -30,9 +30,9 @@ func TestSanitizeAdapterDropsUnknown(t *testing.T) {
 	in := AdapterMapping{
 		Aliases: map[string]string{
 			"对方账号/户名": "counter_both", // 允许
-			"交易日期":    "date",           // 允许
-			"随便一列":    "evil_field",     // 不在白名单，丢
-			"另一列":     "",               // 空值，丢
+			"交易日期":    "date",         // 允许
+			"随便一列":    "evil_field",   // 不在白名单，丢
+			"另一列":     "",             // 空值，丢
 		},
 		Splitters: map[string]string{
 			"counter_both": "account_name", // 允许
@@ -59,7 +59,7 @@ func TestSanitizeAdapterDropsUnknown(t *testing.T) {
 func TestApplyAdapterDoesNotOverrideKnownAliases(t *testing.T) {
 	labels := map[string]string{"金额": "amount"}
 	m := &AdapterMapping{Aliases: map[string]string{
-		"金额":   "income", // 想覆盖，必须被忽略
+		"金额":  "income", // 想覆盖，必须被忽略
 		"新列名": "memo",   // 空缺，应该补上
 	}}
 	applyAdapter(labels, m)

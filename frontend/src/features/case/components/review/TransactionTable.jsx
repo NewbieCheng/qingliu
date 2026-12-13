@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { TRANSACTION_LABELS } from "@/shared/lib/constants.js";
 import { formatCents } from "@/shared/lib/format.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { TrashIcon, EyeIcon } from "@/shared/ui/icons.jsx";
 import { aiStatusLabel } from "../../lib/ai-adopt.js";
@@ -143,9 +144,9 @@ export function TransactionTable({ data, selected, onSelectedChange, onChanged, 
             value={draft.memo}
             onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
           />
-          <button type="submit" className="btn-outline-warning" disabled={busy}>
+          <Button type="submit" variant="warning" disabled={busy}>
             {busy ? t("review.saving") : t("review.save_row")}
-          </button>
+          </Button>
         </form>
       ) : null}
 
@@ -250,25 +251,25 @@ export function TransactionTable({ data, selected, onSelectedChange, onChanged, 
               </td>
               <td className="tx-col-actions">
                 <span className="tx-row-actions">
-                  <button
-                    type="button"
-                    className="btn-outline btn-compact"
+                  <Button
+                    variant="outline"
+                    size="sm"
                     title={t("review.peek_original")}
                     onClick={() => setPeek(row)}
                   >
                     <EyeIcon size={13} />
                     {t("review.peek")}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-outline-danger btn-compact"
+                  </Button>
+                  <Button
+                    variant="danger"
+                    size="icon"
                     disabled={busy}
                     title={t("review.delete_hint")}
+                    aria-label={t("review.delete_row")}
                     onClick={() => setPendingDelete(row)}
                   >
-                    <TrashIcon size={13} />
-                    {t("review.delete_row")}
-                  </button>
+                    <TrashIcon size={15} />
+                  </Button>
                 </span>
               </td>
             </tr>
@@ -304,17 +305,17 @@ export function TransactionTable({ data, selected, onSelectedChange, onChanged, 
               {formatCents(pendingDelete.income !== 0 ? pendingDelete.income : pendingDelete.expense)}
             </p>
             <div className="confirm-actions">
-              <button type="button" className="btn-outline" onClick={() => setPendingDelete(null)}>
+              <Button variant="outline" onClick={() => setPendingDelete(null)}>
                 {t("common.cancel")}
-              </button>
-              <button
-                type="button"
-                className="btn-outline-danger btn-compact"
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
                 disabled={busy}
                 onClick={() => void confirmDelete()}
               >
                 {busy ? t("review.deleting") : t("review.delete_confirm")}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

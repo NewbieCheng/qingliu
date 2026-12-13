@@ -1,8 +1,15 @@
-import React, { useEffect } from "react";
-import { createPortal } from "react-dom";
+import React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { XIcon } from "@/shared/ui/icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { cn } from "@/shared/lib/cn.js";
 
+/**
+ * Modal（对外 API 不变，内核已换 Radix Dialog）：
+ * 焦点陷阱、Esc 光退、点击外层关闭、滚动锁定、ARIA 全由 Radix 托管；
+ * 原手写 Portal + keydown + overflow 锁全部删除（modern-web-guidance: dialog）。
+ * 视觉仍走 .overlay/.modal 旧类名 + redesign 覆盖（--r-lg/--shadow-lg/焦点环）。
+ */
 export function Modal({
   title,
   onClose,
@@ -11,49 +18,42 @@ export function Modal({
   hideHeader = false,
 }) {
   const { t } = useI18n();
-  useEffect(() => {
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
-    };
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [onClose]);
 
-  return createPortal(
-    <div
-      className="overlay"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+  return (
+    <DialogPrimitive.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
       }}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className={`modal ${className}`.trim()}
-      >
-        {hideHeader ? null : (
-          <header className="modal-header">
-            <h2>{title}</h2>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={onClose}
-              aria-label={t("common.close")}
-              autoFocus
-            >
-              <XIcon size={16} />
-            </button>
-          </header>
-        )}
-        {children}
-      </section>
-    </div>,
-    document.body,
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="overlay" />
+        <DialogPrimitive.Content
+          className={cn("modal ql-modal-content", className)}
+          aria-describedby={undefined}
+        >
+          {hideHeader ? (
+            <DialogPrimitive.Title className="ql-sr-only">{title || t("common.close")}</DialogPrimitive.Title>
+          ) : null}
+          {hideHeader ? null : (
+            <header className="modal-header">
+              <DialogPrimitive.Title asChild>
+                <h2>{title}</h2>
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Close asChild>
+                <button
+                  type="button"
+                  className="modal-close"
+                  aria-label={t("common.close")}
+                >
+                  <XIcon size={16} />
+                </button>
+              </DialogPrimitive.Close>
+            </header>
+          )}
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

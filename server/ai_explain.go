@@ -62,33 +62,33 @@ func explainFallback(code, technical string, kind DocKind) Explain {
 	switch code {
 	case "DOC_ENCRYPTED":
 		return Explain{
-			What: "这份 PDF 设了打开密码，系统读不了",
-			Why:  "上传的文件被密码保护，需要先解密",
+			What:    "这份 PDF 设了打开密码，系统读不了",
+			Why:     "上传的文件被密码保护，需要先解密",
 			Actions: explainFallbackActions(code),
 		}
 	case "NO_TRANSACTION_HEADER":
 		return Explain{
-			What: "没认出交易表格，这份可能不是流水",
-			Why:  "正文里找不到交易时间/金额的表头",
+			What:    "没认出交易表格，这份可能不是流水",
+			Why:     "正文里找不到交易时间/金额的表头",
 			Actions: explainFallbackActions(code),
 		}
 	case "PARSE_INCOMPLETE":
 		if kind == DocForm {
 			return Explain{
-				What: "表单已解析，部分字段需核对",
-				Why:  "版式特殊或个别栏次数字异常",
+				What:    "表单已解析，部分字段需核对",
+				Why:     "版式特殊或个别栏次数字异常",
 				Actions: []Action{{Label: "查看解析结果", Action: "use_tool", Hint: "查看并复制已抽取字段"}},
 			}
 		}
 		return Explain{
-			What: "解析完成但有部分警告，请核对",
-			Why:  "部分字段未能自动确认",
+			What:    "解析完成但有部分警告，请核对",
+			Why:     "部分字段未能自动确认",
 			Actions: explainFallbackActions(code),
 		}
 	default:
 		return Explain{
-			What: "识别遇到问题，可重试或换方式",
-			Why:  truncateRunes(technical, 40),
+			What:    "识别遇到问题，可重试或换方式",
+			Why:     truncateRunes(technical, 40),
 			Actions: explainFallbackActions(code),
 		}
 	}

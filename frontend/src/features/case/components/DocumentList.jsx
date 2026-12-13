@@ -4,6 +4,7 @@ import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { FoldPanel } from "@/shared/ui/FoldPanel.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
+import { Button } from "@/shared/ui/Button.jsx";
 import { EyeIcon, RefreshIcon } from "@/shared/ui/icons.jsx";
 import { reparseDocument } from "../api.js";
 import { PdfPreviewPane } from "./evidence/PdfPreviewPane.jsx";
@@ -77,14 +78,14 @@ export function DocumentList({ data, onReparsed }) {
         );
 
         const openBtn = (
-          <button
-            type="button"
-            className="btn-outline btn-compact"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setViewing(document)}
           >
             <EyeIcon size={13} />
             {t("doc_text.open")}
-          </button>
+          </Button>
         );
 
         // 无额外说明时整行平铺，不再套折叠；有导诊/问题才展开。
@@ -102,15 +103,15 @@ export function DocumentList({ data, onReparsed }) {
               </div>
               <div className="doc-actions">
                 {needsAttention ? (
-                  <button
-                    type="button"
-                    className="btn-outline-warning btn-compact"
+                  <Button
+                    variant="warning"
+                    size="sm"
                     disabled={busy === document.id}
                     onClick={() => handleReparse(document)}
                   >
                     <RefreshIcon size={13} />
                     {busy === document.id ? "识别中…" : "重新识别"}
-                  </button>
+                  </Button>
                 ) : null}
                 {openBtn}
               </div>
@@ -131,15 +132,15 @@ export function DocumentList({ data, onReparsed }) {
               <p className="doc-fold-meta">{metaLine}</p>
               {needsAttention && !explain?.actions?.length ? (
                 <div className="doc-actions">
-                  <button
-                    type="button"
-                    className="btn-outline-warning btn-compact"
+                  <Button
+                    variant="warning"
+                    size="sm"
                     disabled={busy === document.id}
                     onClick={() => handleReparse(document)}
                   >
                     <RefreshIcon size={13} />
                     {busy === document.id ? "识别中…" : "重新识别"}
-                  </button>
+                  </Button>
                 </div>
               ) : null}
             </div>
@@ -156,16 +157,16 @@ export function DocumentList({ data, onReparsed }) {
                 {explain.actions?.length ? (
                   <div className="doc-actions">
                     {explain.actions.map((action, i) => (
-                      <button
-                        type="button"
+                      <Button
+                        variant="warning"
+                        size="sm"
                         key={i}
-                        className="btn-outline-warning btn-compact"
                         disabled={busy === document.id}
                         onClick={() => handleReparse(document)}
                         title={action.hint}
                       >
                         {action.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 ) : null}

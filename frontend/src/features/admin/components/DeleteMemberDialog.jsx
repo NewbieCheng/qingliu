@@ -2,6 +2,7 @@ import React from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Field, Form } from "@/shared/ui/Form.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 
 export function DeleteMemberDialog({ member, onClose, onConfirm }) {
@@ -40,12 +41,12 @@ export function DeleteMemberDialog({ member, onClose, onConfirm }) {
           />
         </Field>
         <ModalActions>
-          <button type="button" className="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
-          </button>
-          <button type="submit" className="primary is-danger-action">
+          </Button>
+          <Button type="submit" className="is-danger-action">
             {t("admin.delete_confirm")}
-          </button>
+          </Button>
         </ModalActions>
       </Form>
     </Modal>

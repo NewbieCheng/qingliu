@@ -1,0 +1,304 @@
+/* case.css —— 自 legacy.css 按原顺序拆出（级联顺序不变，禁止调换导入次序）。
+   范围：客户列表 / 核对页版面 / 筛选浮层 / 案件节奏（原行 2264-2565）。全局收敛层见 redesign.css。 */
+/* —— 客户列表：工具头 + 可点行 —— */
+.clients-page{padding-top:0}
+.clients-toolbar{
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px 12px;
+}
+.clients-toolbar .toolbar-actions > .primary{
+  min-height:36px;padding:8px 14px;font-size:13px;
+}
+.clients-toolbar .toolbar-start{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex:1 1 auto;
+  min-width:0;
+  flex-wrap:wrap;
+}
+.clients-toolbar .toolbar-actions{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:0 1 auto;
+  margin-left:auto;
+}
+.clients-toolbar .toolbar-search{
+  display:flex;
+  min-width:min(220px,100%);
+  width:220px;
+}
+.clients-toolbar .icon-btn{
+  display:inline-grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid var(--ql-line);
+  border-radius:6px;
+  background:#fff;
+  color:var(--ql-muted);
+}
+.clients-toolbar .icon-btn:hover{background:var(--ql-surface-2);color:var(--ql-ink)}
+.clients-toolbar .icon-btn:disabled{opacity:.45}
+.clients-progress{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.clients-progress-meta{font-size:12px;color:var(--ql-muted)}
+.clients-progress-action{
+  font-size:12px;
+  color:var(--ql-forest);
+  font-weight:600;
+}
+.clients-row.is-clickable{cursor:pointer}
+.clients-row.is-clickable:hover{background:#f3f7f4}
+.clients-row.is-clickable:focus-visible{
+  outline:2px solid rgba(30,74,64,.28);
+  outline-offset:-2px;
+}
+.clients-table th:nth-child(2),
+.clients-table td:nth-child(2){width:34%}
+.clients-table th:nth-child(3),
+.clients-table td:nth-child(3){width:18%;white-space:nowrap}
+@media (max-width:680px){.clients-toolbar .toolbar-actions{width:100%;margin-left:0}
+.clients-toolbar .toolbar-search{width:100%;flex:1 1 auto}
+.clients-toolbar .toolbar-actions > .primary{margin-left:auto}}
+/* ═══ 核对页版面修整 ═══
+   这一段集中解决三件具体的事，不做整体重设计：
+   1) 统计条数字被折成"1363 / 2303 / .02 / 元"——固定五等分列太窄。
+   2) 筛选栏吸顶的 top 比顶栏矮，滚起来被顶栏压住一半。
+   3) 卡片之间的空隙不均，读起来散。 */
+/* 1) 统计条：给每格一个最小可读宽度，宁可换行也不要折数字。
+   auto-fit 让它随容器（含右侧原件面板占位后变窄）自动重排。 */
+.accounting{
+  grid-template-columns:repeat(auto-fit,minmax(152px,1fr));
+}
+.accounting>div{min-width:0}
+.accounting-label{white-space:nowrap}
+.accounting strong{
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  font-size:clamp(17px,1.15vw,20px);
+  letter-spacing:-.01em;
+}
+/* 统计条压缩：矮块 + 小字号，emphasis 同高 */
+.case-page .accounting{margin:0;gap:1px}
+.case-page .accounting>div{padding:6px 10px}
+.case-page .accounting-label{font-size:11px;line-height:1.2}
+.case-page .accounting strong{
+  font-size:clamp(15px,1.05vw,17px);line-height:1.15;
+}
+.case-page .accounting small{font-size:11px}
+.case-page .accounting .emphasis{
+  padding:6px 10px;
+}
+/* 2) 纵向节奏：区块之间给足，区块内部收紧。 */
+.case-page .accounting-panel{margin-bottom:6px}
+.case-page .card.review-table-card{margin-top:0}
+.case-page > * + *{margin-top:0}
+/* 原件面板与表格里的滚动条：默认滚动条在这套米绿底上很突兀 */
+.dock-pane,
+.doc-text-content,
+.pd-pane,
+.table-wrap{
+  scrollbar-width:thin;
+  scrollbar-color:#c9c4bd transparent;
+}
+.dock-pane::-webkit-scrollbar,
+.doc-text-content::-webkit-scrollbar,
+.pd-pane::-webkit-scrollbar,
+.table-wrap::-webkit-scrollbar{width:10px;height:10px}
+.dock-pane::-webkit-scrollbar-thumb,
+.doc-text-content::-webkit-scrollbar-thumb,
+.pd-pane::-webkit-scrollbar-thumb,
+.table-wrap::-webkit-scrollbar-thumb{
+  background:#c9c4bd;border-radius:6px;border:3px solid transparent;background-clip:content-box;
+}
+.dock-pane::-webkit-scrollbar-thumb:hover,
+.doc-text-content::-webkit-scrollbar-thumb:hover,
+.pd-pane::-webkit-scrollbar-thumb:hover,
+.table-wrap::-webkit-scrollbar-thumb:hover{background:#a9a49e;background-clip:content-box}
+/* 选中色与焦点环跟这套配色对齐，而不是浏览器默认蓝 */
+::selection{background:rgba(47,138,95,.22);color:inherit}
+.case-page a:focus-visible,
+.case-page button:focus-visible,
+.dock-pane button:focus-visible{
+  outline:2px solid rgba(47,138,95,.55);
+  outline-offset:2px;
+  border-radius:4px;
+}
+/* ═══ 滚动条统一收细 ═══
+   默认滚动条在 1920 宽的屏上占 15px 且高对比，压在原件图边上很抢眼。
+   全局收细到 8px、轨道透明、滑块低对比，悬停才加深。 */
+html{scrollbar-width:thin;scrollbar-color:#cfc9c1 transparent}
+body::-webkit-scrollbar,
+html::-webkit-scrollbar{width:8px;height:8px}
+body::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track{background:transparent}
+body::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb{
+  background:#cfc9c1;border-radius:8px;
+  border:2px solid transparent;background-clip:content-box;
+}
+body::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover{background:#a9a49e;background-clip:content-box}
+/* 原件面板内部滚动条再细一档：它紧贴页图，越窄越好 */
+.dock-body,
+.pdf-pane-viewport{scrollbar-width:thin;scrollbar-color:#d5cfc7 transparent}
+.dock-body::-webkit-scrollbar,
+.pdf-pane-viewport::-webkit-scrollbar{width:7px;height:7px}
+.dock-body::-webkit-scrollbar-thumb,
+.pdf-pane-viewport::-webkit-scrollbar-thumb{
+  background:#d5cfc7;border-radius:7px;border:2px solid transparent;background-clip:content-box;
+}
+/* ═══ 测算范围：工具条只留一个触发按钮，字段收进浮层 ═══
+   原来 source/start/end/应用 四个控件平铺在工具条里，把右侧的状态与搜索
+   挤到第二行，而且很容易被当作"改了就生效"。收成二级浮层后，
+   工具条变成：范围 ▸ | 状态 | 搜索，一行放得下，也不会误操作。 */
+.range-pop-wrap{position:relative;flex:0 0 auto}
+.review-range-trigger{
+  display:inline-flex;align-items:center;gap:8px;
+  min-height:26px;padding:3px 9px;
+  border:1px solid var(--ql-line,#d7ddd6);border-radius:6px;
+  background:#fff;cursor:pointer;
+  font-size:12.5px;color:var(--ql-ink,#203b39);
+  transition:border-color .14s ease,background-color .14s ease;
+}
+.review-range-trigger:hover{border-color:#9dc7b1;background:#f6faf7}
+.review-range-trigger.is-open{border-color:#2f8a5f;background:#eef7f1}
+.review-range-trigger:focus-visible{outline:2px solid rgba(47,138,95,.5);outline-offset:1px}
+.review-range-label{
+  font-size:10.5px;letter-spacing:.03em;color:var(--ql-muted,#5c6b63);
+  padding-right:8px;border-right:1px solid var(--ql-line,#e2e6e1);
+}
+.review-range-value{
+  font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;
+}
+.review-range-dash{color:var(--ql-muted,#8b857f);font-weight:400;padding:0 2px}
+.range-pop{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:40;
+  width:320px;padding:12px;
+  border:1px solid var(--ql-line,#d7ddd6);border-radius:10px;
+  background:#fff;
+  box-shadow:0 16px 36px -18px rgba(20,34,30,.45),0 2px 8px rgba(20,34,30,.06);
+}
+.range-pop .review-filter-range{display:grid;gap:10px}
+.range-pop-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.range-pop-hint{
+  margin:0;font-size:11px;line-height:1.5;color:var(--ql-muted,#7a8480);
+}
+.range-pop-actions{display:flex;justify-content:flex-end;gap:8px}
+/* ═══ 案件页节奏（复原 2f8bf00 昨天口径） ═══
+   左右空隙来自 `.case-page .card{padding:12px 14px}`，不要再清零。 */
+.page-wrap:has(.case-page){
+  /* 纸面边框贴紧 wrap；顶栏与内容的呼吸靠 main.case-page 内边距 */
+  padding:5px var(--ql-case-wrap-x,8px) 20px;
+}
+/* 必须压过 `.page-wrap>main{padding:0}`（案件页是 main.case-page） */
+.page-wrap > main.case-page{
+  box-sizing:border-box;
+  padding:14px var(--ql-case-pad-x,16px) var(--ql-case-pad-y,10px);
+}
+.case-page > .case-page-header{
+  margin-top:0;
+  padding-top:0;
+}
+.case-page .card{padding:12px 14px}
+.case-page .accounting-panel{margin-bottom:8px}
+.case-page .steps{margin-bottom:12px}
+.case-page .steps button{padding:8px 10px}
+.case-page .upload-step{
+  margin-top:4px;padding-top:14px;
+  border-top:1px solid var(--ql-line,#d5dbd2);
+}
+.case-page .review-table-card{margin-top:0}
+.case-page .review-table-card.fold-panel--card>.fold-panel-body{padding:0}
+.case-page .review-table-card .table-compact thead th{
+  padding-top:6px;padding-bottom:6px;
+}
+.case-page .case-facts{gap:10px}
+.case-page .case-facts>span+span:not(.badge){padding-left:10px}
+/* 授权按钮走 .btn-compact + .case-grant-trigger 软底，不再单独压字号 */
+/* 折叠条：标题行本身就是一条紧凑的工具条，右侧挂动作 */
+.fold-panel-summary{gap:8px}
+.fold-panel-actions{
+  margin-left:8px;display:inline-flex;align-items:center;justify-content:flex-end;
+  gap:6px;flex:1 1 auto;min-width:0;flex-wrap:wrap;
+}
+.fold-panel-actions > button,
+.fold-panel-actions > form{pointer-events:auto}
+.fold-panel-toggle{margin-left:8px;flex:0 0 auto}
+@media(max-width:900px){.review-action--chrome{max-width:100%;flex-wrap:wrap}
+.review-bulk-reason{width:min(200px,100%)}
+.review-rules-pop{right:auto;left:0;width:min(520px,94vw)}}
+/* 表格块内不再留空动作行 */
+.tx-block > .tx-actions{display:none}
+/* ═══ 筛选：顶栏摘要 + 浮层贴齐顶栏底边（无间隙） ═══ */
+.topbar-center:has(.review-filter-chrome){
+  align-self:stretch;height:100%;
+}
+.review-filter-chrome{
+  position:relative;display:inline-flex;align-items:center;
+  align-self:stretch;height:100%;max-width:100%;
+}
+.review-filter-toggle{
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;
+  padding:3px 8px;border:1px solid transparent;border-radius:2px;
+  background:transparent;font-size:12px;color:var(--ql-ink,#203b39);
+  cursor:pointer;text-align:left;
+}
+.review-filter-toggle--chrome{
+  min-height:26px;border-color:rgba(30,74,64,.28);background:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.7) inset;
+}
+.review-filter-toggle--chrome:hover,
+.review-filter-toggle--chrome.is-open{
+  border-color:rgba(30,74,64,.4);background:#f3f7f4;color:var(--ql-forest,#1e4a40);
+}
+.review-filter-toggle:focus-visible{outline:2px solid rgba(47,138,95,.5);outline-offset:1px}
+.review-filter-chrome-label{
+  flex:0 0 auto;font-weight:650;font-size:12px;color:var(--ql-forest,#1e4a40);
+}
+.review-filter-summary{
+  flex:1 1 auto;min-width:0;max-width:28em;
+  font-size:11px;color:var(--ql-muted,#5c6b63);
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.review-filter-caret{transition:transform .16s ease;flex:0 0 auto;opacity:.7}
+.review-filter-toggle.is-open .review-filter-caret{transform:rotate(180deg)}
+.review-filter-pop{
+  position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  z-index:45;display:grid;gap:8px;
+  width:max-content;min-width:min(420px,92vw);max-width:min(640px,94vw);
+  margin:0;padding:10px;border:1px solid var(--ql-line,#d5dbd2);
+  border-top:0;border-radius:0 0 2px 2px;
+  background:#fff;box-shadow:0 12px 28px rgba(18,40,36,.16);
+}
+.review-filter-source-row{
+  display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;
+  padding:8px 8px 9px;border:1px solid rgba(30,74,64,.16);border-radius:2px;
+  background:#f3f7f4;
+}
+.review-filter-field.is-source-row{flex:1 1 200px;min-width:160px;margin:0}
+.review-filter-field.is-source-row>span{font-size:10px;font-weight:650;letter-spacing:.04em;color:var(--ql-forest,#1e4a40)}
+.review-filter-source-select{min-width:180px;width:min(240px,100%)}
+.review-filter-source-hint{
+  margin:0;flex:1 1 160px;min-width:140px;font-size:11px;line-height:1.35;
+  padding-bottom:4px;
+}
+.review-filter-pop .review-filter-row{padding:0}
+.review-range-trigger{border-radius:2px}
+.range-pop{border-radius:2px;z-index:46}
+@media(max-width:720px){.review-filter-summary{max-width:none}
+.review-filter-toggle--chrome{width:100%;justify-content:flex-start}
+.review-filter-chrome{width:100%}
+.review-filter-pop{
+    left:0;right:0;transform:none;width:auto;min-width:0;max-width:none;
+  }}
+

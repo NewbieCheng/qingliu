@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 import { CheckIcon } from "@/shared/ui/icons.jsx";
 
@@ -48,14 +49,12 @@ export function CreateMemberSuccessDialog({ member, onClose }) {
         </div>
       </dl>
       <ModalActions>
-        <button
-          type="button"
-          className="primary"
+        <Button
           ref={doneRef}
           onClick={onClose}
         >
           {t("admin.got_it")}
-        </button>
+        </Button>
       </ModalActions>
     </Modal>
   );

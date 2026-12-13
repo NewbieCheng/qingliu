@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { JOB_STATUS } from "@/shared/lib/constants.js";
 import { formatDateTime } from "@/shared/lib/format.js";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
@@ -118,24 +119,6 @@ function decorateJobs(rawJobs) {
   return kept;
 }
 
-function ActivityIcon({ size = 16 }) {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8" />
-    </svg>
-  );
-}
-
 function readDockCache(cid) {
   if (!cid || typeof sessionStorage === "undefined") return null;
   try {
@@ -229,7 +212,7 @@ export function TaskList({ data, onRetry, onCancel }) {
           title={t("case.tasks.open_title")}
           aria-expanded="false"
         >
-          <ActivityIcon size={15} />
+          <img src="/qingliu-icon-64.png" className="task-dock-fab-icon" alt="" aria-hidden="true" />
           <span>{t("case.tasks.short_label")}</span>
           {(activeCount > 0 || failedCount > 0) && (
             <em
@@ -246,14 +229,14 @@ export function TaskList({ data, onRetry, onCancel }) {
               <strong>{t("case.tasks.title")}</strong>
               <span className="task-dock-summary">{summary}</span>
             </div>
-            <button
-              type="button"
-              className="ghost task-dock-collapse"
+            <Button
+              variant="ghost"
+              className="task-dock-collapse"
               onClick={() => setOpen(false)}
               aria-label={t("case.tasks.collapse")}
             >
               {t("case.tasks.collapse")}
-            </button>
+            </Button>
           </header>
 
           <div className="task-dock-body">
@@ -318,22 +301,22 @@ export function TaskList({ data, onRetry, onCancel }) {
                   {(active || job.status === "failed") && (
                     <div className="task-actions">
                       {active && (
-                        <button
-                          type="button"
-                          className="ghost task-cancel"
+                        <Button
+                          variant="ghost"
+                          className="task-cancel"
                           disabled={cancelling === job.id}
                           onClick={() => void cancel(job.id)}
                         >
                           {cancelling === job.id
                             ? t("case.tasks.cancelling")
                             : t("case.tasks.cancel_job")}
-                        </button>
+                        </Button>
                       )}
                       {job.status === "failed" &&
                         job.kind === "upload" &&
                         !data.busy && (
                           <Form success="" onSave={() => onRetry(job.id)}>
-                            <button type="submit">{t("common.retry")}</button>
+                            <Button type="submit" variant="outline" size="sm">{t("common.retry")}</Button>
                           </Form>
                         )}
                     </div>
@@ -349,25 +332,23 @@ export function TaskList({ data, onRetry, onCancel }) {
               role="navigation"
               aria-label={t("case.tasks.pagination_aria_label")}
             >
-              <button
-                type="button"
-                className="ghost"
+              <Button
+                variant="ghost"
                 disabled={safePage <= 1}
                 onClick={() => setPage((value) => Math.max(1, value - 1))}
               >
                 {t("common.previous")}
-              </button>
+              </Button>
               <span className="task-dock-page">
                 {safePage} / {pageCount}
               </span>
-              <button
-                type="button"
-                className="ghost"
+              <Button
+                variant="ghost"
                 disabled={safePage >= pageCount}
                 onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
               >
                 {t("common.next")}
-              </button>
+              </Button>
             </div>
           )}
         </section>

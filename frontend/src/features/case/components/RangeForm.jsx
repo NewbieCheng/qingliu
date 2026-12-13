@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
 import { Select } from "@/shared/ui/FormRow.jsx";
 import { SearchInput } from "@/shared/ui/SearchInput.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { ChromeCenter } from "@/shared/layout/ChromeTitle.jsx";
@@ -192,20 +193,20 @@ export function RangeForm({
                         {t("review.apply_range_body_hint")}
                       </p>
                       <div className="range-pop-actions">
-                        <button
-                          type="button"
-                          className="btn-outline btn-compact"
+                        <Button
+                          variant="outline"
+                          size="sm"
                           onClick={() => setRangeOpen(false)}
                         >
                           {t("common.cancel")}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="submit"
-                          className="primary review-filter-apply"
+                          className="review-filter-apply"
                           title={t("review.apply_range_tip")}
                         >
                           {t("review.apply_range")}
-                        </button>
+                        </Button>
                       </div>
                     </Form>
                   </div>

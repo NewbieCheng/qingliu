@@ -1,6 +1,4 @@
 import React from "react";
-import { RailToggleIcon } from "@/shared/ui/icons.jsx";
-import { useI18n } from "@/shared/i18n/index.jsx";
 import { useChromeTitle } from "./ChromeTitle.jsx";
 
 const TITLE_MAX_CHARS = 12;
@@ -11,33 +9,15 @@ function truncateTitle(value, max = TITLE_MAX_CHARS) {
   return `${chars.slice(0, max).join("")}…`;
 }
 
-// 顶栏：收起态才显示侧栏开关（最左）；展开时开关在侧栏品牌右侧。
-// 标题 + 按需配件（如个人信息页签）；积分已迁到侧栏 SpaceSwitcher。
-export function Topbar({
-  railCollapsed,
-  onToggleRail,
-  hideRailToggle = false,
-}) {
-  const { t } = useI18n();
+// 顶栏：标题 + 按需配件（如个人信息页签）；积分已迁到侧栏 SpaceSwitcher。
+// 侧栏展开钮不在顶栏常驻：展开时在侧栏品牌右侧，收起时悬停 logo 才浮出（见 Sidebar）。
+export function Topbar({ railCollapsed }) {
   const { title, accessoryHostRef, centerHostRef } = useChromeTitle();
-  const showRailToggle = !hideRailToggle && railCollapsed;
   const displayTitle = title ? truncateTitle(title) : "";
 
   return (
-    <header className={`topbar${showRailToggle ? " has-rail-toggle" : ""}`}>
-      <div className="topbar-copy">
-        {showRailToggle ? (
-          <button
-            type="button"
-            className="topbar-toggle topbar-toggle--rail"
-            aria-label={t("topbar.expand_rail")}
-            aria-expanded={false}
-            title={t("topbar.expand_rail")}
-            onClick={onToggleRail}
-          >
-            <RailToggleIcon collapsed />
-          </button>
-        ) : null}
+    <header className="topbar">
+      <div className="topbar-copy" data-rail-collapsed={railCollapsed || undefined}>
         <div className="topbar-heading">
           {displayTitle ? (
             <h1 className="topbar-page-title" title={title}>

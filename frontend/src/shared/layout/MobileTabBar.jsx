@@ -2,6 +2,7 @@ import React, { useEffect, useId, useState } from "react";
 import { Link } from "@/shared/router/index.js";
 import { LockIcon, NavIcon } from "@/shared/ui/icons.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { isQingliuAdmin } from "@/shared/lib/constants.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
@@ -65,13 +66,13 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
               <strong>{user?.display || t("space.user")}</strong>
               <p className="muted">{user?.email || t("space.account")}</p>
             </div>
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               onClick={() => setMeOpen(false)}
             >
               {t("common.close")}
-            </button>
+            </Button>
           </header>
 
           <div className="mobile-me-space">
@@ -82,6 +83,7 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
             <Link
               to="/profile"
               className={`mobile-me-link${pathname === "/profile" ? " active" : ""}`}
+              aria-current={pathname === "/profile" ? "page" : undefined}
               onClick={() => setMeOpen(false)}
             >
               <NavIcon kind="user" size={18} />
@@ -96,6 +98,11 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
                       ? " active"
                       : ""
                   }`}
+                  aria-current={
+                    pathname === "/admin" || pathname.startsWith("/admin/")
+                      ? "page"
+                      : undefined
+                  }
                   onClick={() => setMeOpen(false)}
                 >
                   <NavIcon kind="admin" size={18} />
@@ -105,6 +112,7 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
                 <button
                   type="button"
                   className="mobile-me-link is-locked"
+                  aria-disabled="true"
                   onClick={() => toast(t("nav.team_locked"), "error")}
                 >
                   <NavIcon kind="admin" size={18} />
@@ -141,17 +149,17 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
         <Modal title={t("auth.sign_out_title")} className="modal--sm" onClose={() => setLogoutOpen(false)}>
           <p className="account-dialog-lead">{t("auth.sign_out_description")}</p>
           <div className="account-dialog-actions">
-            <button
+            <Button
               type="button"
-              className="ghost"
+              variant="ghost"
               onClick={() => setLogoutOpen(false)}
               disabled={logoutBusy}
             >
               {t("common.cancel")}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
-              className="primary"
+              variant="primary"
               disabled={logoutBusy}
               onClick={async () => {
                 if (logoutBusy) return;
@@ -165,7 +173,7 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
               }}
             >
               {logoutBusy ? t("auth.signing_out") : t("auth.confirm_sign_out")}
-            </button>
+            </Button>
           </div>
         </Modal>
       ) : null}
@@ -188,6 +196,7 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
         <button
           type="button"
           className={`mobile-tab${meActive || meOpen ? " active" : ""}`}
+          aria-haspopup="dialog"
           aria-expanded={meOpen}
           aria-controls={sheetId}
           onClick={() => setMeOpen((value) => !value)}

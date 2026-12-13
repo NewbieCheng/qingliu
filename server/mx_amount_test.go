@@ -6,12 +6,12 @@ import "testing"
 // 原文形如：`269 | 2026-03-11 | CNY | -100,000.00 | 3,318.85网银跨行互联/.../万军`
 func TestStandardSingleSignedAmount(t *testing.T) {
 	cases := []struct {
-		name      string
-		amount    string
-		wantDir   string
-		wantInc   int64
-		wantExp   int64
-		wantQual  string
+		name     string
+		amount   string
+		wantDir  string
+		wantInc  int64
+		wantExp  int64
+		wantQual string
 	}{
 		{"负数=流出", "-100,000.00", "expense", 0, 10000000, "structured"},
 		{"正数=流入", "40,621.87", "income", 4062187, 0, "structured"},

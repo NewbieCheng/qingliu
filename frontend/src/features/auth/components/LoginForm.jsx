@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
+import { ArrowRightIcon } from "@/shared/ui/icons.jsx";
 import { api } from "@/shared/api/client.js";
 import { toast } from "@/shared/ui/toast-api.js";
 import { useAuth } from "../context.js";
@@ -64,6 +66,7 @@ export function LoginForm({ onRegister }) {
   const [captcha, setCaptcha] = useState({ id: "", code: "" });
   const waiter = useRef(null);
   const cooldownTimer = useRef(null);
+  const tabRefs = useRef([]);
 
   useEffect(
     () => () => {
@@ -144,6 +147,22 @@ export function LoginForm({ onRegister }) {
     setCaptcha({ id: "", code: "" });
   }
 
+  // 页签键盘模式（APG automatic activation）：方向键移动并选中，Home/End 到首尾，
+  // roving tabIndex 只让选中页签留在 Tab 序列里；点击行为不变。
+  function onTabListKeyDown(event) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const order = ["password", "email"];
+    const current = order.indexOf(mode);
+    let nextIndex = current;
+    if (event.key === "ArrowRight") nextIndex = (current + 1) % order.length;
+    else if (event.key === "ArrowLeft") nextIndex = (current - 1 + order.length) % order.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = order.length - 1;
+    switchMode(order[nextIndex]);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
   function applyDevPreset(preset) {
     setDevPreset(preset.id);
     setEmail(preset.email);
@@ -159,31 +178,47 @@ export function LoginForm({ onRegister }) {
         <div className="auth-dev-presets" role="group" aria-label={t("auth.dev_preset_group")}>
           <span className="auth-dev-presets__hint">{t("auth.dev_preset")}</span>
           {DEV_PRESETS.map((preset) => (
-            <button
+            <Button
               key={preset.id}
               type="button"
+              variant="ghost"
+              size="sm"
+              aria-pressed={devPreset === preset.id}
               className={devPreset === preset.id ? "is-active" : ""}
               onClick={() => applyDevPreset(preset)}
             >
               {preset.label}
-            </button>
+            </Button>
           ))}
         </div>
       )}
-      <div className="auth-tabs" role="tablist" aria-label={t("auth.login_mode_label")}>
+      <div
+        className="auth-tabs"
+        role="tablist"
+        aria-label={t("auth.login_mode_label")}
+        onKeyDown={onTabListKeyDown}
+      >
         <button
+          ref={(node) => { tabRefs.current[0] = node; }}
+          id="auth-login-tab-password"
           type="button"
           role="tab"
           aria-selected={mode === "password"}
+          aria-controls="auth-login-panel"
+          tabIndex={mode === "password" ? 0 : -1}
           className={`auth-tab ${mode === "password" ? "is-active" : ""}`}
           onClick={() => switchMode("password")}
         >
           {t("auth.login_password_tab")}
         </button>
         <button
+          ref={(node) => { tabRefs.current[1] = node; }}
+          id="auth-login-tab-email"
           type="button"
           role="tab"
           aria-selected={mode === "email"}
+          aria-controls="auth-login-panel"
+          tabIndex={mode === "email" ? 0 : -1}
           className={`auth-tab ${mode === "email" ? "is-active" : ""}`}
           onClick={() => switchMode("email")}
         >
@@ -191,6 +226,11 @@ export function LoginForm({ onRegister }) {
         </button>
       </div>
 
+      <div
+        role="tabpanel"
+        id="auth-login-panel"
+        aria-labelledby={mode === "password" ? "auth-login-tab-password" : "auth-login-tab-email"}
+      >
       <Form
         className="auth-form"
         success={t("auth.login_success")}
@@ -302,8 +342,9 @@ export function LoginForm({ onRegister }) {
                   autoComplete="one-time-code"
                   placeholder={t("auth.code_placeholder")}
                 />
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={requestCode}
                   disabled={sending || cooldown > 0}
                 >
@@ -314,7 +355,7 @@ export function LoginForm({ onRegister }) {
                       : codeSent
                         ? t("auth.resend")
                         : t("auth.send_code")}
-                </button>
+                </Button>
               </div>
             </label>
           </>
@@ -335,10 +376,12 @@ export function LoginForm({ onRegister }) {
           </p>
         ) : null}
 
-        <button className="auth-submit" disabled={!agreed}>
+        <Button type="submit" size="lg" className="auth-submit" disabled={!agreed}>
           {t("auth.login_button")}
-        </button>
+          <ArrowRightIcon size={17} />
+        </Button>
       </Form>
+      </div>
 
       <div className="auth-links">
         <span>

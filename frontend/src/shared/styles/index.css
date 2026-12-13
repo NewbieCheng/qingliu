@@ -1,5 +1,11 @@
 @import "./tokens.css";
-@import "./legacy.css";
+@import "./base.css";
+@import "./account.css";
+@import "./upload-ai.css";
+@import "./shell.css";
+@import "./workspace.css";
+@import "./case.css";
 @import "./auth.css";
 @import "./doc-pipeline.css";
 @import "./buttons.css";
+@import "./redesign.css";

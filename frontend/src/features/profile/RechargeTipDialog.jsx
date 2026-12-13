@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { navigate } from "@/shared/router/index.js";
 import { queryBalance } from "@/app/queries/index.js";
 import {
@@ -90,19 +91,17 @@ export function RechargeTipDialog({ onClose }) {
       </div>
 
       <div className="account-dialog-actions">
-        <button type="button" className="btn-outline" onClick={onClose}>
+        <Button variant="outline" onClick={onClose}>
           {t("profile.maybe_later")}
-        </button>
-        <button
-          type="button"
-          className="primary"
+        </Button>
+        <Button
           onClick={() => {
             onClose?.();
             navigate("/recharge");
           }}
         >
           {t("profile.go_recharge")}
-        </button>
+        </Button>
       </div>
     </Modal>
   );

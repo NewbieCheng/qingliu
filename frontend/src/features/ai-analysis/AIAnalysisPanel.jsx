@@ -6,6 +6,7 @@ import { SOURCES } from "@/shared/lib/constants.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
 import { FoldPanel } from "@/shared/ui/FoldPanel.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
@@ -138,20 +139,22 @@ function AIResultActions({ result, disabled }) {
   if (!text) return null;
   return (
     <div className="ai-result-actions">
-      <button
-        type="button"
+      <Button
+        variant="outline"
+        size="sm"
         className="btn-chip"
         onClick={() => void handleCopyExport(result, "copy", t)}
       >
         {t("common.copy")}
-      </button>
-      <button
-        type="button"
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
         className="btn-chip"
         onClick={() => void handleCopyExport(result, "export", t)}
       >
         {t("common.export")}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -367,27 +370,26 @@ function AIAnalysisDialog({
         {needRecharge ? (
           <div className="billing-notice" role="status">
             <span>{t("ai.recharge_prompt_body")}</span>
-            <button
-              type="button"
-              className="btn-outline"
+            <Button
+              variant="outline"
               onClick={() => {
                 onClose();
                 navigate("/recharge");
               }}
             >
               <WalletIcon size={14} />{t("ai.go_recharge")}
-            </button>
+            </Button>
           </div>
         ) : null}
         <div className="ai-doc-picker">
           <div className="ai-doc-picker-head">
             <span>{t("ai.pick_docs")}</span>
             {docs.length ? (
-              <button type="button" className="btn-chip" onClick={toggleAll} disabled={busy}>
+              <Button variant="outline" size="sm" className="btn-chip" onClick={toggleAll} disabled={busy}>
                 {selected.size === docs.length
                   ? t("ai.unselect_all")
                   : t("ai.select_all")}
-              </button>
+              </Button>
             ) : null}
           </div>
           {docs.length ? (
@@ -444,16 +446,14 @@ function AIAnalysisDialog({
           </p>
         </div>
         <ModalActions className="actions-end">
-          <button
-            type="button"
-            className="btn-outline"
+          <Button
+            variant="outline"
             onClick={() => void load({ force: true })}
           >
             <RefreshIcon size={14} />{t("topbar.refresh")}
-          </button>
-          <button
-            type="button"
-            className="primary"
+          </Button>
+          <Button
+            variant="warning"
             disabled={!canStart}
             onClick={() => void start()}
           >
@@ -464,7 +464,7 @@ function AIAnalysisDialog({
                 : intent === "rerun"
                   ? t("ai.btn_rerun")
                   : t("ai.btn_start")}
-          </button>
+          </Button>
         </ModalActions>
         {focusItem ? (
           <div className="ai-result">
@@ -532,35 +532,38 @@ function AIAnalysisDialog({
               <AIResultActions result={displayResult} />
               {focusItem.status === "done" &&
               displayResult?.kind !== "person_merge" ? (
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="btn-chip"
                   disabled={busy}
                   onClick={() => void writeSuggest()}
                 >
                   {t("ai.write_suggest")}
-                </button>
+                </Button>
               ) : null}
               {focusItem.status === "done" && displayResult?.text ? (
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="btn-chip"
                   disabled={busy}
                   onClick={() => void writeOCRRows()}
                 >
                   {t("ai.write_ocr")}
-                </button>
+                </Button>
               ) : null}
               {detailCount > 0 || (focusItem.status === "done" && summaryText) ? (
-                <button
-                  type="button"
+                <Button
+                  variant="outline"
+                  size="sm"
                   className="btn-chip is-ok"
                   onClick={() => onViewReport?.(focusItem)}
                 >
                   {detailCount > 0
                     ? t("ai.view_details", { n: detailCount })
                     : t("ai.btn_view_report")}
-                </button>
+                </Button>
               ) : null}
             </div>
             {displayResult?.disclaimer ? (
@@ -772,8 +775,9 @@ export function AIAnalysisPanel({
         </div>
         <div className="ai-entry-actions">
           {docs.length ? (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               className="btn-chip"
               onClick={toggleAll}
               disabled={busy}
@@ -781,11 +785,10 @@ export function AIAnalysisPanel({
               {selected.size === docs.length
                 ? t("ai.unselect_all")
                 : t("ai.select_all")}
-            </button>
+            </Button>
           ) : null}
-          <button
-            type="button"
-            className="primary"
+          <Button
+            variant="warning"
             disabled={busy || !docs.length}
             onClick={() => {
               if (selected.size) {
@@ -800,15 +803,14 @@ export function AIAnalysisPanel({
               : selected.size === 1
                 ? t("ai.btn_start")
                 : t("ai.btn_open_picker")}
-          </button>
+          </Button>
           {running ? (
-            <button
-              type="button"
-              className="btn-outline"
+            <Button
+              variant="outline"
               onClick={() => openSetup("view")}
             >
               {t("ai.btn_view_progress")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
@@ -844,19 +846,20 @@ export function AIAnalysisPanel({
                 <div className="ai-doc-matrix-meta">
                   <DocStatusBadge item={item} t={t} />
                   {item?.status === "done" ? (
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="btn-chip"
                       onClick={() => openReport(item)}
                     >
                       <FileTextIcon size={14} />
                       {t("ai.btn_view_report")}
-                    </button>
+                    </Button>
                   ) : null}
                   {item?.status === "failed" || !item ? (
-                    <button
-                      type="button"
-                      className="btn-chip"
+                    <Button
+                      variant="warning"
+                      size="sm"
                       disabled={busy}
                       onClick={() => void batchStart([id])}
                     >
@@ -864,18 +867,18 @@ export function AIAnalysisPanel({
                       {item?.status === "failed"
                         ? t("ai.btn_rerun")
                         : t("ai.btn_start")}
-                    </button>
+                    </Button>
                   ) : null}
                   {item?.status === "done" ? (
-                    <button
-                      type="button"
-                      className="btn-chip"
+                    <Button
+                      variant="warning"
+                      size="sm"
                       disabled={busy}
                       onClick={() => openSetup("rerun", item.id, [id])}
                     >
                       <SparkIcon size={14} />
                       {t("ai.btn_rerun")}
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </li>
@@ -895,14 +898,13 @@ export function AIAnalysisPanel({
               : t("ai.merge_hint")}
           </p>
         </div>
-        <button
-          type="button"
-          className="btn-outline"
+        <Button
+          variant="warning"
           disabled={busy || candidates.length < 2}
           onClick={() => void runMerge()}
         >
           {t("ai.btn_merge")}
-        </button>
+        </Button>
       </div>
 
       {merges.length ? (
@@ -915,13 +917,14 @@ export function AIAnalysisPanel({
                   {t(STATUS_KEY[item.status] || "ai.status_failed")}
                 </span>
                 {item.status === "done" ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline"
+                    size="sm"
                     className="btn-chip"
                     onClick={() => openReport(item)}
                   >
                     {t("ai.btn_view_report")}
-                  </button>
+                  </Button>
                 ) : null}
               </li>
             ))}

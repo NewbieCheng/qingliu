@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Loading } from "@/shared/ui/Loading.jsx";
+import { Button } from "@/shared/ui/Button.jsx";
 import { SectionTitle } from "@/shared/ui/PageHeader.jsx";
 import { LanguageSwitch } from "@/shared/ui/LanguageSwitch.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
@@ -229,14 +230,15 @@ export function ProfilePage() {
                       })}
                 </span>
               </div>
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
                 className="account-prefs-control"
                 disabled={refreshing}
                 onClick={() => void refreshBalance()}
               >
                 {refreshing ? t("topbar.refreshing") : t("topbar.refresh")}
-              </button>
+              </Button>
             </div>
           </div>
         </section>
