@@ -18,9 +18,9 @@ const TTL = {
   analyses: 30_000,
 };
 
-export function queryClients({ query, page, force = false }) {
-  return cacheQuery(() => listClients({ query, page }), {
-    key: `clients:${query}:${page}`,
+export function queryClients({ query, page, bucket, force = false }) {
+  return cacheQuery(() => listClients({ query, page, bucket }), {
+    key: `clients:${query}:${page}:${bucket || "all"}`,
     ttlMs: TTL.clients,
     force,
   });

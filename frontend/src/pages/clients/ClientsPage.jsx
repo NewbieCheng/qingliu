@@ -29,23 +29,28 @@ export function ClientsPage({ user }) {
   const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
-    queryClients({ query, page })
+    queryClients({ query, page, bucket: filter })
       .then(setData)
       .catch((requestError) => {
         setError(requestError.message);
       });
-  }, [query, page]);
+  }, [query, page, filter]);
 
   const visibleClients = useMemo(
     () => filterClients(data?.clients || [], filter),
     [data, filter],
+  );
+  // 底部统计条数据：总数为服务端筛选后计数，本页两项为当前页实际行
+  const pageDocs = useMemo(
+    () => visibleClients.reduce((sum, c) => sum + (Number(c.doc_count) || 0), 0),
+    [visibleClients],
   );
 
   async function refresh() {
     setRefreshing(true);
     invalidateClients();
     try {
-      setData(await queryClients({ query, page, force: true }));
+      setData(await queryClients({ query, page, bucket: filter, force: true }));
       setError("");
     } catch (requestError) {
       setError(requestError.message);
@@ -105,7 +110,10 @@ export function ClientsPage({ user }) {
                 label: t(option.labelKey),
               }))}
               value={filter}
-              onChange={setFilter}
+              onChange={(value) => {
+                setFilter(value);
+                setPage(1);
+              }}
             />
           </div>
         </div>
@@ -123,26 +131,44 @@ export function ClientsPage({ user }) {
             }}
           />
         )}
-        {data?.clients.length === 0 && (
-          <EmptyState title={t("clients.empty_title")}>
-            <p>{t("clients.empty_description")}</p>
-            <Button onClick={() => setCreating(true)}>
-              {t("clients.create")}
-            </Button>
-          </EmptyState>
-        )}
-        {data && data.clients.length > 0 && visibleClients.length === 0 && (
-          <EmptyState title={t("clients.filtered_empty_title")}>
-            <p>{t("clients.filtered_empty_description")}</p>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => setFilter("all")}
-            >
-              {t("clients.show_all")}
-            </button>
-          </EmptyState>
-        )}
+        {data && data.clients.length === 0 ? (
+          filter !== "all" || query ? (
+            <EmptyState title={t("clients.filtered_empty_title")}>
+              <p>{t("clients.filtered_empty_description")}</p>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFilter("all");
+                  setQuery("");
+                  setSearch("");
+                  setPage(1);
+                }}
+              >
+                {t("clients.show_all")}
+              </Button>
+            </EmptyState>
+          ) : (
+            <EmptyState title={t("clients.empty_title")}>
+              <p>{t("clients.empty_description")}</p>
+              <Button onClick={() => setCreating(true)}>
+                {t("clients.create")}
+              </Button>
+            </EmptyState>
+          )
+        ) : null}
+        {data ? (
+          <div className="clients-stats" aria-label={t("clients.stats_label")}>
+            <span className="clients-stat">
+              <strong>{data.count}</strong> {t("clients.stat_total")}
+            </span>
+            <span className="clients-stat">
+              <strong>{visibleClients.length}</strong> {t("clients.stat_page_clients")}
+            </span>
+            <span className="clients-stat">
+              <strong>{pageDocs}</strong> {t("clients.stat_page_docs")}
+            </span>
+          </div>
+        ) : null}
         <Pagination
           page={page}
           canPrevious={page !== 1}

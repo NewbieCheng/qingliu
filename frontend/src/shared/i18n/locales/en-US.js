@@ -674,6 +674,10 @@ export default {
 
   "clients.filter_aria_label": "Filter customers",
   "clients.count": "{{count}} customers",
+  "clients.stats_label": "List summary",
+  "clients.stat_total": "customers in total",
+  "clients.stat_page_clients": "shown here",
+  "clients.stat_page_docs": "docs here",
   "clients.search_aria_label": "Search customers",
   "clients.loading": "Loading customers…",
   "clients.empty_title": "No customer files yet",

@@ -670,6 +670,10 @@ export default {
 
   "clients.filter_aria_label": "筛选客户",
   "clients.count": "共 {{count}} 位客户",
+  "clients.stats_label": "列表统计",
+  "clients.stat_total": "位客户",
+  "clients.stat_page_clients": "位 · 当前页",
+  "clients.stat_page_docs": "份资料 · 当前页",
   "clients.search_aria_label": "搜索客户",
   "clients.loading": "正在加载客户…",
   "clients.empty_title": "还没有客户档案",

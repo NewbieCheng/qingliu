@@ -530,9 +530,39 @@ table tbody tr:hover { background: rgba(30, 74, 64, .045); }
   opacity: 1; pointer-events: auto;
 }
 .workspace.rail-collapsed .rail-toggle:hover { background: rgba(30, 74, 64, .95); transform: translateX(-50%); }
+/* ---------- 第十轮：底部统计条 + 手机端紧凑布局 ---------- */
+.clients-stats {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) 0;
+  margin-top: var(--space-4); padding-top: var(--space-4);
+  border-top: 1px solid var(--ql-line);
+  font-size: var(--fs-sm); color: var(--ql-muted);
+}
+.clients-stat { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.clients-stat strong {
+  font-family: "Noto Serif SC", "Songti SC", serif;
+  font-size: 19px; font-weight: 700; color: var(--ql-forest-deep);
+  font-variant-numeric: tabular-nums;
+}
+.clients-stat + .clients-stat { border-left: 1px solid var(--ql-line); padding-left: var(--space-6); }
 @media (max-width: 680px) {
-  .clients-page .page-title-actions { flex-wrap: wrap; }
-  .clients-page .page-title-actions .toolbar-search { flex: 1 1 100%; order: 3; }
+  /* 页头单行：标题块在上，动作行（搜索伸缩+刷新+新建）不换行不整行大按钮。
+     workspace.css 的 is-phone 网格规则（单列堆叠+主按钮整行）在此显式压回横排，避免三段堆叠 */
+  .workspace.is-phone .clients-page .page-title-actions {
+    display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); width: 100%;
+  }
+  .workspace.is-phone .clients-page .page-title-actions > .primary {
+    width: auto; min-height: 36px;
+  }
+  .clients-page .page-title-actions .toolbar-search { flex: 1 1 auto; min-width: 0; }
+  .clients-page .page-title-actions button { flex: none; }
+  /* 手机表格：藏「更新时间」列，表格不强制 640px，客户/进度/操作一屏可见 */
+  .table-wrap .clients-table { min-width: 0; }
+  .clients-table th:nth-child(3), .clients-table td:nth-child(3) { display: none; }
+  .clients-table .clients-progress { flex-wrap: wrap; row-gap: 2px; }
+  /* 登录封面瘦身：压缩留白，表单更快进入首屏 */
+  .auth-cover-copy { padding: 22px 0 18px; }
+  .auth-cover-headline { font-size: 26px; }
+  .auth-cover-inner { padding-top: 22px; }
 }
 
 /* ---------- 第九轮：登录页右侧升级（与封面深绿+铜配色呼应） ---------- */

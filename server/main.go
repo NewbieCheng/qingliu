@@ -594,6 +594,19 @@ func (a *App) mux() http.Handler {
 		where, args := scopeWhere(q.customerAccess(), "c")
 		where += " AND c.name LIKE ?"
 		args = append(args, "%"+search+"%")
+		// 状态桶筛选（与前端 clientBucket 同口径，服务端过滤保证计数与分页真实）：
+		// running=有排队/运行中任务；pending=无任务且零资料；ready=有资料且无任务。
+		switch bucket := q.r.URL.Query().Get("bucket"); bucket {
+		case "", "all":
+		case "running":
+			where += " AND (SELECT COUNT(*) FROM ql_jobs j WHERE j.customer_id=c.id AND j.status IN ('queued','running')) > 0"
+		case "pending":
+			where += " AND NOT EXISTS (SELECT 1 FROM ql_jobs j WHERE j.customer_id=c.id AND j.status IN ('queued','running')) AND NOT EXISTS (SELECT 1 FROM ql_documents d WHERE d.customer_id=c.id)"
+		case "ready":
+			where += " AND NOT EXISTS (SELECT 1 FROM ql_jobs j WHERE j.customer_id=c.id AND j.status IN ('queued','running')) AND EXISTS (SELECT 1 FROM ql_documents d WHERE d.customer_id=c.id)"
+		default:
+			bad(400, "未知筛选")
+		}
 		count := s.one("SELECT COUNT(*) AS n FROM ql_customers c WHERE "+where, args...)
 		args = append(args, 20, (page-1)*20)
 		clients := s.query("SELECT c.id,c.name,c.created,(SELECT COUNT(*) FROM ql_documents d WHERE d.customer_id=c.id) AS doc_count,(SELECT COUNT(*) FROM ql_jobs j WHERE j.customer_id=c.id AND j.status IN ('queued','running')) AS running FROM ql_customers c WHERE "+where+" ORDER BY c.created DESC LIMIT ? OFFSET ?", args...)

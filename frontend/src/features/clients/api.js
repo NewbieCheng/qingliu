@@ -4,11 +4,12 @@ import { TTL, PERSIST, KEY, casePrefix } from "@/shared/cache/policy.js";
 
 // 客户列表：新建/删除不频繁，5 分钟 TTL；写操作后主动失效，
 // 避免"刚建完客户列表里看不到"。
-export function listClients({ query = "", page = 1, signal, force } = {}) {
+export function listClients({ query = "", page = 1, bucket = "", signal, force } = {}) {
   const search = new URLSearchParams({ q: query, page: String(page) });
+  if (bucket && bucket !== "all") search.set("bucket", bucket);
   const path = `/api/clients?${search}`;
   return cacheQuery(() => api(path, undefined, { signal }), {
-    key: KEY.clientList(`${query}|${page}`),
+    key: KEY.clientList(`${query}|${page}|${bucket}`),
     ttlMs: TTL.clientList,
     persist: PERSIST.clientList,
     force,
