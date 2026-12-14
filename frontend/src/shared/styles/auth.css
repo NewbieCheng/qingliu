@@ -29,9 +29,9 @@
   grid-template-rows: minmax(0, 1fr);
   width: min(1160px, 100%);
   /* 满屏高度走缩放补偿（100dvh/var(--app-zoom)）：90% 下面板完整可见、不被视口底部裁掉 */
-  min-height: min(600px, calc((100dvh / var(--app-zoom, 1)) - 150px));
+  min-height: min(620px, calc((100dvh / var(--app-zoom, 1)) - 104px));
   /* 高度封顶：注册表单再长也不撑高整页，超长由右侧面板内部滚动（见 .auth-panel） */
-  max-height: calc((100dvh / var(--app-zoom, 1)) - 120px);
+  max-height: calc((100dvh / var(--app-zoom, 1)) - 72px);
   background: var(--ql-surface);
   border: 1px solid var(--ql-line);
   /* 偏移 + 柔化投影，纸压在桌上的那一层厚度 */
@@ -314,11 +314,40 @@ html[lang="en-US"] .auth-cover-copy {
 }
 
 /* 中间填写区独立滚动：只有这块滑，标题/提交/链接都固定在区外；滚动条隐藏（滚轮/触控照常） */
+.auth-scroll-box {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .auth-panel-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   scrollbar-width: none;
+}
+/* 未填完在下半截时的下滑提示：悬浮在滚动区底缘，滚到底自动隐藏 */
+.auth-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(18, 51, 44, 0.88);
+  color: #fff;
+  font-size: 11.5px;
+  line-height: 1.4;
+  pointer-events: none;
+  animation: auth-scroll-hint-bob 1.6s ease-in-out infinite;
+}
+@keyframes auth-scroll-hint-bob {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 3px); }
 }
 
 .auth-panel-scroll::-webkit-scrollbar {
@@ -1082,7 +1111,7 @@ html[lang="en-US"] .auth-cover-copy {
 }
 
 .auth-forgot-sheet {
-  width: min(440px, 100%);
+  width: min(460px, 100%);
 }
 
 .auth-forgot-choices {
@@ -1091,32 +1120,68 @@ html[lang="en-US"] .auth-cover-copy {
   margin-top: 4px;
 }
 
+/* 找回方式：左对齐行——前置图标圈 + 文案左排 + 右侧箭头 */
 .auth-forgot-choice {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
   padding: 14px 16px;
-  border: 1px solid #d5ddd0;
-  border-radius: 2px;
+  border: 1px solid var(--ql-line, #d5ddd0);
+  border-radius: 14px;
   background: #fff;
   text-align: left;
   cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 }
 
 .auth-forgot-choice:hover {
   border-color: var(--ql-forest);
   background: #f7faf5;
+  transform: translateX(2px);
 }
 
-.auth-forgot-choice strong {
+.auth-forgot-choice:focus-visible {
+  outline: 2px solid rgba(30, 74, 64, 0.55);
+  outline-offset: 2px;
+}
+
+.auth-forgot-choice-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ql-forest) 10%, #fff);
+  color: var(--ql-forest);
+}
+
+.auth-forgot-choice-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  text-align: left;
+}
+
+.auth-forgot-choice-copy strong {
   color: var(--ql-ink);
   font-size: 14px;
   font-weight: 650;
+  text-align: left;
 }
 
-.auth-forgot-choice span {
+.auth-forgot-choice-copy span {
   color: #667366;
   font-size: 12px;
   line-height: 1.45;
+  text-align: left;
+}
+
+.auth-forgot-choice-arrow {
+  flex: none;
+  color: #9db0a5;
 }
 
 .auth-forgot-actions {

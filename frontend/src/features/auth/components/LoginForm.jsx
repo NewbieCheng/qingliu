@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
-import { ArrowRightIcon, HashIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
+import { ArrowRightIcon, ChevronDownIcon, HashIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
 import { api } from "@/shared/api/client.js";
 import { toast } from "@/shared/ui/toast-api.js";
 import { useAuth } from "../context.js";
@@ -54,6 +54,25 @@ export function LoginForm({ onRegister }) {
   const [email, setEmail] = useState(rememberedUsername || defaultDev.email || "");
   const [password, setPassword] = useState(defaultDev.password || "");
   const [agreed, setAgreed] = useState(true);
+  // 填写区溢出时显示「向下滚动」提示，滚到底自动隐藏。
+  const scrollRef = useRef(null);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+  const updateScrollHint = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      setShowScrollHint(false);
+      return;
+    }
+    setShowScrollHint(
+      el.scrollHeight > el.clientHeight + 4 &&
+        el.scrollTop + el.clientHeight < el.scrollHeight - 4,
+    );
+  }, []);
+  useEffect(() => {
+    updateScrollHint();
+    window.addEventListener("resize", updateScrollHint);
+    return () => window.removeEventListener("resize", updateScrollHint);
+  }, [mode, updateScrollHint]);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -199,9 +218,14 @@ export function LoginForm({ onRegister }) {
       </div>
 
       <div
+        className="auth-scroll-box"
+      >
+      <div
         role="tabpanel"
         id="auth-login-panel"
         aria-labelledby={mode === "password" ? "auth-login-tab-password" : "auth-login-tab-email"}
+        ref={scrollRef}
+        onScroll={updateScrollHint}
         className="auth-panel-scroll"
       >
       <Form
@@ -349,6 +373,13 @@ export function LoginForm({ onRegister }) {
         </label>
 
       </Form>
+      </div>
+      {showScrollHint && (
+        <div className="auth-scroll-hint" aria-hidden="true">
+          <ChevronDownIcon size={13} />
+          {t("auth.scroll_more")}
+        </div>
+      )}
       </div>
 
       <Button type="submit" form="login-form" size="lg" className="auth-submit" disabled={!agreed}>

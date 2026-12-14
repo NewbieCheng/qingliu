@@ -340,6 +340,7 @@ export default {
   "auth.agree_required": "Please agree to the User Agreement and Privacy Policy first",
   "auth.code_required": "Please enter the email verification code",
   "auth.login_success": "Sign in successful",
+  "auth.scroll_more": "Scroll down",
   "clients.title": "Customers",
   "clients.create": "New Customer",
   "clients.view_card": "Card view",

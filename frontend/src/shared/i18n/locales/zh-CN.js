@@ -336,6 +336,7 @@ export default {
   "auth.agree_required": "请先阅读并同意用户协议与隐私政策",
   "auth.code_required": "请填写邮箱验证码",
   "auth.login_success": "登录成功",
+  "auth.scroll_more": "向下滚动",
   "clients.title": "客户档案",
   "clients.create": "新建客户",
   "clients.view_card": "卡片视图",

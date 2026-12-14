@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { api } from "@/shared/api/client.js";
@@ -7,7 +7,7 @@ import { toast } from "@/shared/ui/toast-api.js";
 import { useAuth } from "../context.js";
 import { CaptchaChallenge } from "./CaptchaChallenge.jsx";
 import { EnterpriseApplyPanel } from "./EnterpriseApplyPanel.jsx";
-import { BuildingIcon, HashIcon, LockIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
+import { BuildingIcon, ChevronDownIcon, HashIcon, LockIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
 // 注册与工作台完全同源：同一张邀请码表、同一套邮箱验证码与人机验证。
@@ -34,6 +34,25 @@ export function RegisterForm({ onDone }) {
   const [challengeOpen, setChallengeOpen] = useState(false);
   const cooldownTimer = useRef(null);
   const tabRefs = useRef([]);
+  // 表单比滚动区高时给「向下滚动」提示，滚到底自动隐藏。
+  const scrollRef = useRef(null);
+  const [showScrollHint, setShowScrollHint] = useState(false);
+  const updateScrollHint = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      setShowScrollHint(false);
+      return;
+    }
+    setShowScrollHint(
+      el.scrollHeight > el.clientHeight + 4 &&
+        el.scrollTop + el.clientHeight < el.scrollHeight - 4,
+    );
+  }, []);
+  useEffect(() => {
+    updateScrollHint();
+    window.addEventListener("resize", updateScrollHint);
+    return () => window.removeEventListener("resize", updateScrollHint);
+  }, [intent, updateScrollHint]);
 
   useEffect(
     () => () => {
@@ -152,7 +171,12 @@ export function RegisterForm({ onDone }) {
         <EnterpriseApplyPanel />
       ) : (
         <>
-        <div className="auth-panel-scroll">
+        <div className="auth-scroll-box">
+        <div
+          className="auth-panel-scroll"
+          ref={scrollRef}
+          onScroll={updateScrollHint}
+        >
           <Form
             id="register-form"
             className="auth-form"
@@ -298,6 +322,13 @@ export function RegisterForm({ onDone }) {
           </p>
 
           </Form>
+        </div>
+        {showScrollHint && (
+          <div className="auth-scroll-hint" aria-hidden="true">
+            <ChevronDownIcon size={13} />
+            {t("auth.scroll_more")}
+          </div>
+        )}
         </div>
 
         <Button type="submit" form="register-form" size="lg" className="auth-submit">{t("auth.register_button")}</Button>

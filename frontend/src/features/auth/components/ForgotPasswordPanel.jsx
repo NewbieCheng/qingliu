@@ -5,6 +5,7 @@ import { toast } from "@/shared/ui/toast-api.js";
 import { CaptchaChallenge } from "./CaptchaChallenge.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
+import { ChevronRightIcon, MailIcon, ShieldIcon } from "@/shared/ui/icons.jsx";
 
 const WECHAT_ID = "sihai332211";
 const CODE_COOLDOWN_SECONDS = 60;
@@ -142,16 +143,28 @@ export function ForgotPasswordPanel({ open, onClose, initialEmail = "" }) {
                   className="auth-forgot-choice"
                   onClick={() => setStep("email")}
                 >
-                  <strong>{t("auth.forgot_email_title")}</strong>
-                  <span>{t("auth.forgot_email_desc")}</span>
+                  <span className="auth-forgot-choice-icon" aria-hidden="true">
+                    <MailIcon size={18} />
+                  </span>
+                  <span className="auth-forgot-choice-copy">
+                    <strong>{t("auth.forgot_email_title")}</strong>
+                    <span>{t("auth.forgot_email_desc")}</span>
+                  </span>
+                  <ChevronRightIcon size={16} className="auth-forgot-choice-arrow" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   className="auth-forgot-choice"
                   onClick={() => setStep("admin")}
                 >
-                  <strong>{t("auth.forgot_admin_title")}</strong>
-                  <span>{t("auth.forgot_admin_desc")}</span>
+                  <span className="auth-forgot-choice-icon" aria-hidden="true">
+                    <ShieldIcon size={18} />
+                  </span>
+                  <span className="auth-forgot-choice-copy">
+                    <strong>{t("auth.forgot_admin_title")}</strong>
+                    <span>{t("auth.forgot_admin_desc")}</span>
+                  </span>
+                  <ChevronRightIcon size={16} className="auth-forgot-choice-arrow" aria-hidden="true" />
                 </button>
               </div>
             </>
