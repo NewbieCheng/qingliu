@@ -15,6 +15,7 @@ import {
   ListChecksIcon,
   ListIcon,
   RefreshIcon,
+  SearchIcon,
   ShieldIcon,
   TrashIcon,
   UserPlusIcon,
@@ -285,6 +286,9 @@ export function ClientsPage({ user }) {
           filter !== "all" || query ? (
             <div className="clients-empty-fill">
             <EmptyState title={t("clients.filtered_empty_title")}>
+              <span className="clients-empty-icon" aria-hidden="true">
+                <SearchIcon size={22} />
+              </span>
               <p>{t("clients.filtered_empty_description")}</p>
               <Button
                 variant="outline"
@@ -302,6 +306,9 @@ export function ClientsPage({ user }) {
           ) : (
             <div className="clients-empty-fill">
             <EmptyState title={t("clients.empty_title")}>
+              <span className="clients-empty-icon" aria-hidden="true">
+                <SearchIcon size={22} />
+              </span>
               <p>{t("clients.empty_description")}</p>
               <Button onClick={() => setCreating(true)}>
                 {t("clients.create")}

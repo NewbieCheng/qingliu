@@ -748,6 +748,7 @@ export default {
   "case.grant.desc": "选择团队成员，授予或撤销其对本客户的查看权限。",
   "case.grant.select_member": "选择团队成员",
   "case.grant.choose_member": "请选择成员",
+  "case.grant.no_members": "暂无可选团队成员",
   "case.grant.access_actions": "访问操作",
   "case.grant.grant_access": "授予访问权限",
   "case.grant.revoke_access": "撤销访问权限",

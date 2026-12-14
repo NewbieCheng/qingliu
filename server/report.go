@@ -136,9 +136,116 @@ func generateReport(s *Store, cid, jid string, data, p Object) error {
 		return e
 	}
 	defer detail.Close()
-	tmpl := template.Must(template.New("report").Parse(`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>清流内部初筛报告</title><style>body{font:15px/1.8 sans-serif;max-width:900px;margin:40px auto;color:#183332}h1{border-bottom:3px solid #167466}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;text-align:left;padding:8px}th{width:38%}.note{background:#f3f5f4;padding:16px} @media print{body{margin:0}}</style><h1>清流 · 客户资料与流水初筛</h1><table>{{range .Lines}}<tr><th>{{index . 0}}</th><td>{{index . 1}}</td></tr>{{end}}</table><h2>资料质量与未完成事项</h2>{{range .Warnings}}<p>{{.}}</p>{{else}}<p>当前未发现流程阻断项；资料真实性仍须人工核实。</p>{{end}}<p class="note">{{.Disclaimer}}<br>期间分摊月均按选择范围涉及月份计算；完整自然月均只统计完整自然月。不年化。微信、支付宝与银行卡分别统计。</p></html>`))
+	// 快照页专用中文指标名（Excel/PDF 仍用原始 labels 口径，不受影响）。
+	cnLabels := map[string]string{
+		"original_income":        "原始总流入",
+		"scope_excluded_income":  "归属范围外",
+		"quarantined_income":     "疑似重复隔离额",
+		"invalid_income":         "无效行可识别流入",
+		"income":                 "当前测算流入",
+		"included":               "暂计经营（未核实）",
+		"excluded":               "已剔除",
+		"pending":                "待核实",
+		"confirmed_income":       "人工已确认经营",
+		"expense":                "当前范围支出",
+		"average":                "期间分摊月均",
+		"complete_month_average": "完整自然月均",
+	}
+	htmlMoney := [][2]string{}
+	for _, k := range keys {
+		v := "暂无完整自然月"
+		if sum[k[1]] != nil {
+			v = money(integer(sum[k[1]])) + " 元"
+		}
+		htmlMoney = append(htmlMoney, [2]string{cnLabels[k[1]], v})
+	}
+	htmlInfo := [][2]string{
+		{"客户代码", privateName(str(customer, "name"))},
+		{"统计来源", str(data, "source")},
+		{"统计期间", str(data, "start") + " 至 " + str(data, "end")},
+		{"操作/签发人", privateName(str(p, "operator"))},
+	}
+	signDate := created
+	if len(created) >= 10 {
+		signDate = created[:10]
+	}
+	tmpl := template.Must(template.New("report").Parse(`<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>清流内部初筛报告</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef1eb;color:#183332;font:14px/1.75 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.sheet{max-width:820px;margin:32px auto;background:#fff;padding:48px 52px 40px;border:1px solid #d8ddd4;box-shadow:0 10px 30px rgba(18,51,44,.08)}
+.head{border-bottom:2px solid #167466;padding-bottom:16px}
+.brand{font:700 13px "Noto Serif SC",serif;letter-spacing:.35em;color:#167466}
+h1{font:700 24px/1.4 "Noto Serif SC",serif;margin:6px 0 2px;color:#10302b}
+.sub{margin:0;color:#68746d;font-size:12.5px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:#68746d}
+.badge{display:inline-block;padding:2px 12px;border-radius:999px;background:#eef1eb;border:1px solid #cfd8d0;color:#5c6f66;font-weight:600}
+.badge.formal{background:#167466;border-color:#167466;color:#fff}
+section{margin-top:26px}
+h2{font:700 16px "Noto Serif SC",serif;color:#10302b;border-left:3px solid #b07a2a;padding-left:10px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 12px;border-bottom:1px solid #e3e7e0;text-align:left;vertical-align:top}
+table.facts th{width:26%;font-weight:600;color:#5c6f66;background:#f4f6f0}
+table.money th{width:52%;font-weight:500;color:#33463f}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:#10302b}
+.statement{background:#f7f8f5;border:1px solid #e3e7e0;border-left:3px solid #167466;padding:12px 16px;margin-top:12px}
+.statement h3{margin:0 0 4px;font-size:13px;color:#5c6f66}
+.statement p{margin:0}
+ul.warn{margin:0;padding-left:18px}
+ul.warn li{margin:4px 0}
+ul.warn li::marker{color:#b07a2a}
+.ok{color:#5c6f66;margin:0}
+.sign{display:flex;gap:56px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid #e3e7e0}
+.sign-label{display:block;font-size:12px;color:#68746d;margin-bottom:10px}
+.sig-name{font:700 15px "Noto Serif SC",serif;margin-right:18px}
+.sig-line{display:inline-block;min-width:150px;border-bottom:1px solid #9aa79f;height:1.15em}
+.sign-date{font:600 15px "Noto Serif SC",serif;color:#10302b}
+.note{margin-top:28px;padding-top:14px;border-top:1px solid #e3e7e0;font-size:12px;color:#68746d}
+@media print{body{background:#fff}.sheet{border:0;box-shadow:none;margin:0;max-width:none}}
+@media(max-width:640px){.sheet{margin:12px;padding:28px 18px}}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header class="head">
+<div class="brand">清流</div>
+<h1>客户资料与流水初筛报告</h1>
+<p class="sub">内部初筛底稿 · 非授信审批文件</p>
+<div class="meta"><span class="badge{{if .IsFormal}} formal{{end}}">{{.Stage}}</span><span>生成时间（UTC）{{.Created}}</span></div>
+</header>
+<section>
+<h2>一、报告信息</h2>
+<table class="facts">{{range .Info}}<tr><th>{{index . 0}}</th><td>{{index . 1}}</td></tr>{{end}}</table>
+{{if .Statement}}<div class="statement"><h3>复核说明</h3><p>{{.Statement}}</p></div>{{end}}
+</section>
+<section>
+<h2>二、测算汇总</h2>
+<table class="money">{{range .Money}}<tr><th>{{index . 0}}</th><td class="num">{{index . 1}}</td></tr>{{end}}<tr><th>完整自然月数</th><td class="num">{{.MonthCount}}</td></tr><tr><th>待处理疑点数</th><td class="num">{{.PendingCount}}</td></tr></table>
+</section>
+<section>
+<h2>三、资料质量与未完成事项</h2>
+{{if .Warnings}}<ul class="warn">{{range .Warnings}}<li>{{.}}</li>{{end}}</ul>{{else}}<p class="ok">当前未发现流程阻断项；资料真实性仍须人工核实。</p>{{end}}
+</section>
+<div class="sign">
+<div><span class="sign-label">操作/签发人（签字）</span><span class="sig-name">{{.Operator}}</span><span class="sig-line"></span></div>
+<div><span class="sign-label">签发日期</span><strong class="sign-date">{{.SignDate}}</strong></div>
+</div>
+<footer class="note">{{.Disclaimer}}<br>期间分摊月均按选择范围涉及月份计算；完整自然月均只统计完整自然月。不年化。微信、支付宝与银行卡分别统计。</footer>
+</div>
+</body>
+</html>`))
 	var html bytes.Buffer
-	if e = tmpl.Execute(&html, Object{"Lines": lines, "Warnings": warnings, "Disclaimer": disclaimer}); e != nil {
+	if e = tmpl.Execute(&html, Object{
+		"Info": htmlInfo, "Money": htmlMoney, "Warnings": warnings, "Disclaimer": disclaimer,
+		"Stage": stage, "Created": created, "Statement": mask(str(p, "statement")),
+		"Operator": privateName(str(p, "operator")), "SignDate": signDate,
+		"IsFormal":   str(p, "stage") == "formal",
+		"MonthCount": fmt.Sprint(sum["complete_month_count"]), "PendingCount": fmt.Sprint(sum["pending_count"]),
+	}); e != nil {
 		return e
 	}
 	font := os.Getenv("PDF_FONT")

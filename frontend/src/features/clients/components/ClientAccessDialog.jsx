@@ -2,11 +2,11 @@ import React, { useEffect, useState } from "react";
 import { api } from "@/shared/api/client.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Field, Form } from "@/shared/ui/Form.jsx";
-import { Select } from "@/shared/ui/FormRow.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
+import { CheckIcon, FolderOpenIcon, ShieldIcon, XIcon } from "@/shared/ui/icons.jsx";
 import { grantClientAccess } from "../api.js";
 
 /**
@@ -93,40 +93,77 @@ export function ClientAccessDialog({ clients = [], mode = "grant", onClose, onDo
         <p className="case-grant-desc">
           {isAssign ? t("clients.assign_desc") : t("case.grant.desc")}
         </p>
-        <p className="muted clients-access-targets">
-          {isBatch
-            ? t("clients.access_targets", { n: clients.length })
-            : clients[0]?.name}
-        </p>
+        <div className="clients-access-target">
+          <FolderOpenIcon size={16} />
+          <span>
+            {isBatch
+              ? t("clients.access_targets", { n: clients.length })
+              : clients[0]?.name}
+          </span>
+        </div>
         <Field label={t("case.grant.select_member")}>
-          <Select
-            label={t("case.grant.select_member")}
-            name="workbench_user_id"
-            required
-            disabled={busy || users === null}
-          >
-            <option value="">{t("case.grant.choose_member")}</option>
-            {(users || []).map((member) => (
-              <option
-                key={member.workbench_user_id || member.id}
-                value={member.workbench_user_id}
-              >
-                {member.display} ({t(`role.${member.role}`) === `role.${member.role}` ? member.role : t(`role.${member.role}`)})
-              </option>
-            ))}
-          </Select>
+          <div className="clients-member-list" role="radiogroup" aria-label={t("case.grant.select_member")}>
+            {users === null ? (
+              <p className="muted">{t("common.loading")}</p>
+            ) : (users || []).length === 0 ? (
+              <p className="muted">{t("case.grant.no_members")}</p>
+            ) : (
+              (users || []).map((member) => {
+                const roleKey = `role.${member.role}`;
+                const roleLabel = t(roleKey) === roleKey ? member.role : t(roleKey);
+                return (
+                  <label
+                    key={member.workbench_user_id || member.id}
+                    className="clients-member"
+                  >
+                    <input
+                      type="radio"
+                      name="workbench_user_id"
+                      value={member.workbench_user_id}
+                      required
+                      disabled={busy}
+                    />
+                    <span className="clients-member-avatar" aria-hidden="true">
+                      {(member.display || "?").slice(0, 1)}
+                    </span>
+                    <span className="clients-member-copy">
+                      <strong>{member.display}</strong>
+                      <small>{roleLabel}</small>
+                    </span>
+                    <span className="clients-member-check" aria-hidden="true">
+                      <CheckIcon size={15} />
+                    </span>
+                  </label>
+                );
+              })
+            )}
+          </div>
         </Field>
         {isAssign ? null : (
           <Field label={t("case.grant.access_actions")}>
-            <Select
-              label={t("case.grant.access_actions")}
-              name="action"
-              defaultValue="grant"
-              disabled={busy}
-            >
-              <option value="grant">{t("case.grant.grant_access")}</option>
-              <option value="revoke">{t("case.grant.revoke_access")}</option>
-            </Select>
+            <div className="clients-action-seg" role="radiogroup" aria-label={t("case.grant.access_actions")}>
+              <label className="clients-action-opt is-grant">
+                <input
+                  type="radio"
+                  name="action"
+                  value="grant"
+                  defaultChecked
+                  disabled={busy}
+                />
+                <ShieldIcon size={14} />
+                {t("case.grant.grant_access")}
+              </label>
+              <label className="clients-action-opt is-revoke">
+                <input
+                  type="radio"
+                  name="action"
+                  value="revoke"
+                  disabled={busy}
+                />
+                <XIcon size={14} />
+                {t("case.grant.revoke_access")}
+              </label>
+            </div>
           </Field>
         )}
         <ModalActions>

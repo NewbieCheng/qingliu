@@ -751,6 +751,7 @@ export default {
   "case.grant.desc": "Choose a team member and grant or revoke their access to this customer.",
   "case.grant.select_member": "Select a team member",
   "case.grant.choose_member": "Choose a member",
+  "case.grant.no_members": "No team members available",
   "case.grant.access_actions": "Access action",
   "case.grant.grant_access": "Grant access",
   "case.grant.revoke_access": "Revoke access",
