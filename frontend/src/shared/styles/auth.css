@@ -327,27 +327,25 @@ html[lang="en-US"] .auth-cover-copy {
   overflow-y: auto;
   scrollbar-width: none;
 }
-/* 未填完在下半截时的下滑提示：悬浮在滚动区底缘，滚到底自动隐藏 */
+/* 未填完在下半截时的下滑提示：滚动区右下角图标圈，滚到底自动隐藏（仅注册页） */
 .auth-scroll-hint {
   position: absolute;
-  left: 50%;
   bottom: 6px;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  border-radius: 999px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
   background: rgba(18, 51, 44, 0.88);
   color: #fff;
-  font-size: 11.5px;
-  line-height: 1.4;
   pointer-events: none;
   animation: auth-scroll-hint-bob 1.6s ease-in-out infinite;
 }
 @keyframes auth-scroll-hint-bob {
-  0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, 3px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
 .auth-panel-scroll::-webkit-scrollbar {
@@ -476,8 +474,8 @@ html[lang="en-US"] .auth-cover-copy {
 
 .auth-panel-foot {
   flex: none;
-  margin: 24px 0 0;
-  padding-top: 16px;
+  margin: 12px 0 0;
+  padding-top: 10px;
   border-top: 1px solid #e6eae2;
   font-size: 11.5px;
   letter-spacing: 0.04em;

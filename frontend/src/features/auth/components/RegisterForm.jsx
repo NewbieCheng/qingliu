@@ -325,8 +325,7 @@ export function RegisterForm({ onDone }) {
         </div>
         {showScrollHint && (
           <div className="auth-scroll-hint" aria-hidden="true">
-            <ChevronDownIcon size={13} />
-            {t("auth.scroll_more")}
+            <ChevronDownIcon size={15} />
           </div>
         )}
         </div>
