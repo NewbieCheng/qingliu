@@ -819,6 +819,9 @@ table tbody tr:hover { background: rgba(30, 74, 64, .045); }
   .report-tab-body { padding: 14px 14px 16px; min-height: 0; }
   .report-tab { padding: 6px 10px; font-size: 13px; }
 }
+/* 全局缩放 90%：整页（含弹窗/下拉）等比缩小，布局尺寸以缩放后视口计算 */
+:root { zoom: 0.9; }
+
 /* 多页签面板占满可用高度：内容向下延伸，正式签发表单贴面板底部 */
 .page-wrap:has(>.case-page) { display: flex; flex-direction: column; min-height: calc(100dvh - 58px); }
 .case-page { flex: 1; display: flex; flex-direction: column; }
