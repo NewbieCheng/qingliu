@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-react-CMP0rxRV.js";function n({title:t,description:s}){return e.jsxs("div",{className:"section-title",children:[e.jsx("h2",{children:t}),s&&e.jsx("p",{children:s})]})}export{n as S};
