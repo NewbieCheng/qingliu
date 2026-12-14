@@ -37,7 +37,7 @@ function Workspace() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   // 空间切换在 features/profile；由 app 注入 Shell，shared/layout 不反向依赖业务域。
   const spaceSwitcher = (collapsed) => (
-    <SpaceSwitcher user={user} collapsed={collapsed} />
+    <SpaceSwitcher user={user} collapsed={collapsed} onPassword={() => setPasswordOpen(true)} />
   );
 
   const { route, params } = resolveRoute(location.pathname);
@@ -87,7 +87,6 @@ function Workspace() {
         <main>
           <div className="card">
             <h1>{t("app.forbidden_title")}</h1>
-            <p className="muted">{t("app.forbidden_body")}</p>
           </div>
         </main>
       </WorkspaceShell>

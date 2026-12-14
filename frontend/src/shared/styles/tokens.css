@@ -39,3 +39,24 @@
   --dur-fast:140ms; --dur-med:240ms;
   --focus-ring:0 0 0 3px rgba(30,74,64,.14),0 0 0 1px rgba(30,74,64,.55);
 }
+
+/* —— 语义令牌：组件只引用这些，明暗由根节点 data-theme 切换（浅色值=现状，零回归）—— */
+:root{
+  --bg:var(--ql-paper);
+  --surface:var(--ql-surface);
+  --surface-2:var(--ql-surface-2);
+  --raised:#ffffff;
+  --line:var(--ql-line);
+  --line-soft:rgba(30,74,64,.10);
+  --text:var(--ql-ink);
+  --text-2:#4d5b54;
+  --text-muted:var(--ql-muted);
+  --brand:var(--ql-forest);
+  --brand-ink:#ffffff;
+  --accent:var(--ql-copper);
+  --gold:#d9ab7c;
+  --danger:var(--ql-alert);
+  --ok:#2f7d64;
+  --overlay:rgba(16,30,25,.45);
+  --on-brand-muted:rgba(241,244,238,.75);
+}

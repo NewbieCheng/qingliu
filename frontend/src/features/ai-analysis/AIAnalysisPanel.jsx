@@ -7,6 +7,7 @@ import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { Modal } from "@/shared/ui/Modal.jsx";
 import { ModalActions } from "@/shared/ui/ModalActions.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
+import { QuickSelectButton } from "@/shared/ui/QuickSelectButton.jsx";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
 import { FoldPanel } from "@/shared/ui/FoldPanel.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
@@ -256,12 +257,18 @@ function AIAnalysisDialog({
     });
   }
 
-  function toggleAll() {
-    if (selected.size === docs.length) {
-      setSelected(new Set());
-      return;
-    }
-    setSelected(new Set(docs.map((doc) => String(doc.id))));
+  function applyQuickSelect(mode) {
+    setSelected((prev) => {
+      const next = mode === "all" ? new Set() : new Set(prev);
+      docs.forEach((doc) => {
+        const id = String(doc.id);
+        if (mode === "all") next.add(id);
+        else if (mode === "clear") next.delete(id);
+        else if (next.has(id)) next.delete(id);
+        else next.add(id);
+      });
+      return next;
+    });
   }
 
   async function start() {
@@ -385,11 +392,18 @@ function AIAnalysisDialog({
           <div className="ai-doc-picker-head">
             <span>{t("ai.pick_docs")}</span>
             {docs.length ? (
-              <Button variant="outline" size="sm" className="btn-chip" onClick={toggleAll} disabled={busy}>
-                {selected.size === docs.length
-                  ? t("ai.unselect_all")
-                  : t("ai.select_all")}
-              </Button>
+              <QuickSelectButton
+                selectedCount={selected.size}
+                totalCount={docs.length}
+                disabled={busy}
+                triggerLabel={t("ai.quick_select")}
+                allLabel={t("ai.select_all")}
+                invertLabel={t("ai.invert_select")}
+                clearLabel={t("ai.clear_selection")}
+                onSelectAll={() => applyQuickSelect("all")}
+                onInvert={() => applyQuickSelect("invert")}
+                onClear={() => applyQuickSelect("clear")}
+              />
             ) : null}
           </div>
           {docs.length ? (
@@ -448,9 +462,13 @@ function AIAnalysisDialog({
         <ModalActions className="actions-end">
           <Button
             variant="outline"
+            size="icon"
+            className="btn-circle"
+            title={t("topbar.refresh")}
+            aria-label={t("topbar.refresh")}
             onClick={() => void load({ force: true })}
           >
-            <RefreshIcon size={14} />{t("topbar.refresh")}
+            <RefreshIcon size={15} />
           </Button>
           <Button
             variant="warning"
@@ -706,12 +724,18 @@ export function AIAnalysisPanel({
     });
   }
 
-  function toggleAll() {
-    if (selected.size === docs.length) {
-      setSelected(new Set());
-      return;
-    }
-    setSelected(new Set(docs.map((doc) => String(doc.id))));
+  function applyQuickSelect(mode) {
+    setSelected((prev) => {
+      const next = mode === "all" ? new Set() : new Set(prev);
+      docs.forEach((doc) => {
+        const id = String(doc.id);
+        if (mode === "all") next.add(id);
+        else if (mode === "clear") next.delete(id);
+        else if (next.has(id)) next.delete(id);
+        else next.add(id);
+      });
+      return next;
+    });
   }
 
   async function batchStart(docIds) {
@@ -775,17 +799,18 @@ export function AIAnalysisPanel({
         </div>
         <div className="ai-entry-actions">
           {docs.length ? (
-            <Button
-              variant="outline"
-              size="sm"
-              className="btn-chip"
-              onClick={toggleAll}
+            <QuickSelectButton
+              selectedCount={selected.size}
+              totalCount={docs.length}
               disabled={busy}
-            >
-              {selected.size === docs.length
-                ? t("ai.unselect_all")
-                : t("ai.select_all")}
-            </Button>
+              triggerLabel={t("ai.quick_select")}
+              allLabel={t("ai.select_all")}
+              invertLabel={t("ai.invert_select")}
+              clearLabel={t("ai.clear_selection")}
+              onSelectAll={() => applyQuickSelect("all")}
+              onInvert={() => applyQuickSelect("invert")}
+              onClear={() => applyQuickSelect("clear")}
+            />
           ) : null}
           <Button
             variant="warning"

@@ -5,7 +5,7 @@ import { SearchInput } from "@/shared/ui/SearchInput.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
-import { ChromeCenter } from "@/shared/layout/ChromeTitle.jsx";
+import { ChromeRight } from "@/shared/layout/ChromeTitle.jsx";
 import { ChevronDownIcon, FunnelIcon } from "@/shared/ui/icons.jsx";
 
 /**
@@ -78,8 +78,8 @@ export function RangeForm({
   }
 
   return (
-    <ChromeCenter>
-      <div className="review-filter-chrome" ref={chromeWrapRef}>
+    <ChromeRight prepend>
+      <div className="review-filter-chrome review-filter-chrome--right" ref={chromeWrapRef}>
         <button
           type="button"
           className={`review-filter-toggle review-filter-toggle--chrome${barOpen ? " is-open" : ""}`}
@@ -100,13 +100,24 @@ export function RangeForm({
             role="dialog"
             aria-label={t("case.review.filter_aria_label")}
           >
-            <div className="review-filter-source-row">
-              <label className="review-filter-field is-source-row">
+            <div className="review-filter-top-row">
+              <label className="review-filter-field is-search">
+                <span>{t("common.search")}</span>
+                <SearchInput
+                  aria-label={t("case.review.search_aria_label")}
+                  placeholder={t("review.search_placeholder")}
+                  value={draft}
+                  onChange={setDraft}
+                  onSearch={onQueryChange}
+                  title="Search only after clicking the magnifier or pressing Enter; does not change the calculation range"
+                />
+              </label>
+              <label className="review-filter-field is-source-field">
                 <span>{t("review.filter_source")}</span>
                 <Select
                   aria-label={t("review.filter_source")}
                   label={t("review.filter_source")}
-                  className="review-filter-select review-filter-source-select"
+                  className="review-filter-select"
                   value={data.source || ""}
                   onChange={(event) => switchSource(event.target.value)}
                   title={t("case.review.switch_source_tip")}
@@ -124,9 +135,6 @@ export function RangeForm({
                   )}
                 </Select>
               </label>
-              <p className="review-filter-source-hint muted">
-                {t("case.review.switch_source_hint")}
-              </p>
             </div>
 
             <div className="review-filter-row">
@@ -213,47 +221,33 @@ export function RangeForm({
                 ) : null}
               </div>
 
-              <div
-                className="review-filter-view"
-                role="group"
-                aria-label={t("case.review.filter_aria_label")}
-              >
-                <label className="review-filter-field">
-                  <span>{t("review.filter_status")}</span>
-                  <Select
-                    aria-label={t("review.filter_status")}
-                    label={t("review.filter_status")}
-                    className="review-filter-select"
-                    value={view}
-                    onChange={(event) => onViewChange(event.target.value)}
-                    title={t("case.review.range_scope_tip")}
-                  >
-                    <option value="all">{t("review.view_all")}</option>
-                    <option value="issues">{t("review.view_issues")}</option>
-                    <option value="confirmed">
-                      {t("review.view_confirmed")}
-                    </option>
-                    <option value="duplicate">
-                      {t("review.view_duplicate")}
-                    </option>
-                  </Select>
-                </label>
-                <label className="review-filter-field is-search">
-                  <span>{t("common.search")}</span>
-                  <SearchInput
-                    aria-label={t("case.review.search_aria_label")}
-                    placeholder={t("review.search_placeholder")}
-                    value={draft}
-                    onChange={setDraft}
-                    onSearch={onQueryChange}
-                    title="Search only after clicking the magnifier or pressing Enter; does not change the calculation range"
-                  />
-                </label>
-              </div>
+              <label className="review-filter-field is-status-field">
+                <span>{t("review.filter_status")}</span>
+                <Select
+                  aria-label={t("review.filter_status")}
+                  label={t("review.filter_status")}
+                  className="review-filter-select"
+                  value={view}
+                  onChange={(event) => onViewChange(event.target.value)}
+                  title={t("case.review.range_scope_tip")}
+                >
+                  <option value="all">{t("review.view_all")}</option>
+                  <option value="issues">{t("review.view_issues")}</option>
+                  <option value="confirmed">
+                    {t("review.view_confirmed")}
+                  </option>
+                  <option value="duplicate">
+                    {t("review.view_duplicate")}
+                  </option>
+                </Select>
+              </label>
+              <p className="review-filter-source-hint muted">
+                {t("case.review.switch_source_hint")}
+              </p>
             </div>
           </div>
         ) : null}
       </div>
-    </ChromeCenter>
+    </ChromeRight>
   );
 }

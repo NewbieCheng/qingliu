@@ -3,6 +3,7 @@ import React from "react";
 import { formatDateTime } from "@/shared/lib/format.js";
 import { SectionTitle } from "@/shared/ui/PageHeader.jsx";
 import { Pagination } from "@/shared/ui/Pagination.jsx";
+import { Select } from "@/shared/ui/Select.jsx";
 import { ledgerChangeLabel } from "../constants.js";
 
 export function LedgerTable({
@@ -11,6 +12,7 @@ export function LedgerTable({
   pageSize = 10,
   total = 0,
   onPageChange,
+  onPageSizeChange,
   framed = true,
   showTitle = true,
 }) {
@@ -77,23 +79,43 @@ export function LedgerTable({
         <p className="empty">{t("billing.ledger_empty")}</p>
       )}
       {onPageChange && (ledgers.length > 0 || page > 1) && (
-        <Pagination
-          page={page}
-          onPrevious={() => onPageChange(page - 1)}
-          onNext={() => onPageChange(page + 1)}
-          canPrevious={page > 1}
-          canNext={
-            total > 0 ? page * pageSize < total : ledgers.length >= pageSize
-          }
-          label={
-            total > 0
-              ? t("billing.ledger_page", {
-                  page,
-                  pages: Math.max(1, Math.ceil(total / pageSize)),
-                })
-              : String(page)
-          }
-        />
+        <div className="ledger-pager-row">
+          {onPageSizeChange ? (
+            <label className="page-size-select">
+              {t("common.per_page")}
+              <Select
+                aria-label={t("common.per_page")}
+                value={pageSize}
+                onChange={(event) => onPageSizeChange(Number(event.target.value))}
+              >
+                {[10, 20, 50].map((size) => (
+                  <option key={size} value={size}>
+                    {size}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          ) : (
+            <span />
+          )}
+          <Pagination
+            page={page}
+            onPrevious={() => onPageChange(page - 1)}
+            onNext={() => onPageChange(page + 1)}
+            canPrevious={page > 1}
+            canNext={
+              total > 0 ? page * pageSize < total : ledgers.length >= pageSize
+            }
+            label={
+              total > 0
+                ? t("billing.ledger_page", {
+                    page,
+                    pages: Math.max(1, Math.ceil(total / pageSize)),
+                  })
+                : String(page)
+            }
+          />
+        </div>
       )}
     </section>
   );

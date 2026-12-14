@@ -4,6 +4,7 @@ import { Loading } from "@/shared/ui/Loading.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { SectionTitle } from "@/shared/ui/PageHeader.jsx";
 import { LanguageSwitch } from "@/shared/ui/LanguageSwitch.jsx";
+import { ThemePref } from "@/shared/ui/ThemePref.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { ROLES } from "@/shared/lib/constants.js";
 import {
@@ -14,11 +15,8 @@ import {
 } from "@/app/queries/index.js";
 import { availablePoints } from "@/shared/lib/billing.js";
 import { ChangePasswordDialog } from "@/app/ChangePasswordDialog.jsx";
-import {
-  LogoutConfirmDialog,
-  RechargeTipDialog,
-} from "@/features/profile/index.js";
-import { ChromeAccessory } from "@/shared/layout/ChromeTitle.jsx";
+import { ChevronDownIcon, LockIcon, MailIcon, UsersIcon } from "@/shared/ui/icons.jsx";
+import { ChromeRight } from "@/shared/layout/ChromeTitle.jsx";
 
 const TAB_ACCOUNT = "account";
 const TAB_PREFS = "prefs";
@@ -33,8 +31,9 @@ export function ProfilePage() {
   };
   const [me, setMe] = useState(null);
   const [error, setError] = useState("");
-  const [dialog, setDialog] = useState(""); // password | recharge | logout
   const [tab, setTab] = useState(TAB_ACCOUNT);
+  const [securityOpen, setSecurityOpen] = useState(true);
+  const [passwordOpen, setPasswordOpen] = useState(false);
   const [points, setPoints] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -69,7 +68,7 @@ export function ProfilePage() {
   }, []);
 
   const tabs = (
-    <ChromeAccessory>
+    <ChromeRight>
       <div className="account-tabs account-tabs--chrome" role="tablist" aria-label={t("profile.tabs_aria")}>
         <button
           type="button"
@@ -90,7 +89,7 @@ export function ProfilePage() {
           {t("profile.tab_prefs")}
         </button>
       </div>
-    </ChromeAccessory>
+    </ChromeRight>
   );
 
   if (!me) {
@@ -141,72 +140,92 @@ export function ProfilePage() {
             className="account-identity"
             aria-label={t("profile.identity_aria")}
           >
-            <div className="account-identity-lead">
-              <p className="account-identity-name">{me.display || "—"}</p>
-              <div className="account-identity-badges">
-                {roleLabel(me.service_role || me.role) || me.role ? (
-                  <span className="account-identity-badge">
-                    {roleLabel(me.service_role || me.role) || me.role}
-                  </span>
-                ) : null}
-                {kind === "team" && me.role_label ? (
-                  <span className="account-identity-badge is-space">
-                    {me.role_label}
-                  </span>
-                ) : null}
+            <div className="account-identity-head2">
+              <span className="account-identity-avatar" aria-hidden="true">
+                {(me.display || "?").slice(0, 1)}
+              </span>
+              <div className="account-identity-id">
+                <div className="account-identity-head">
+                  <p className="account-identity-name">{me.display || "—"}</p>
+                  <div className="account-identity-badges">
+                    {roleLabel(me.service_role || me.role) || me.role ? (
+                      <span className="account-identity-badge">
+                        {roleLabel(me.service_role || me.role) || me.role}
+                      </span>
+                    ) : null}
+                    {kind === "team" && me.role_label ? (
+                      <span className="account-identity-badge is-space">
+                        {me.role_label}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <p className="account-identity-sub">{t("profile.internal_account")}</p>
               </div>
+              <dl className="account-identity-meta">
+                <div>
+                  <dt>{t("profile.login_account")}</dt>
+                  <dd>
+                    <MailIcon size={14} />
+                    {me.email || me.username}
+                  </dd>
+                </div>
+                <div>
+                  <dt>
+                    {kind === "team"
+                      ? t("profile.team_name")
+                      : t("profile.data_scope")}
+                  </dt>
+                  <dd>
+                    <UsersIcon size={14} />
+                    {scopeText}
+                  </dd>
+                </div>
+              </dl>
             </div>
-            <dl className="account-identity-meta">
-              <div className="account-identity-item">
-                <dt>{t("profile.login_account")}</dt>
-                <dd>{me.email || me.username}</dd>
-              </div>
-              <div className="account-identity-item">
-                <dt>
-                  {kind === "team"
-                    ? t("profile.team_name")
-                    : t("profile.data_scope")}
-                </dt>
-                <dd>{scopeText}</dd>
-              </div>
-            </dl>
           </section>
 
-          <section className="card">
-            <SectionTitle
-              title={t("profile.actions_title")}
-              description={t("profile.actions_desc")}
-            />
-            <div className="account-action-grid">
+          <section
+            className="account-security"
+            aria-label={t("profile.actions_title")}
+          >
+            <h3 className="account-security-head">
               <button
                 type="button"
-                className="account-action"
-                onClick={() => setDialog("password")}
+                className="account-security-toggle"
+                aria-expanded={securityOpen}
+                onClick={() => setSecurityOpen((open) => !open)}
               >
-                <strong>{t("profile.change_password")}</strong>
-                <span>{t("profile.change_password_hint")}</span>
+                {t("profile.security_pill")}
+                <ChevronDownIcon
+                  size={16}
+                  className={`account-security-chevron${securityOpen ? " is-open" : ""}`}
+                />
               </button>
-              <button
-                type="button"
-                className="account-action"
-                onClick={() => setDialog("recharge")}
-              >
-                <strong>{t("profile.top_up")}</strong>
-                <span>{t("profile.top_up_hint")}</span>
-              </button>
-              <button
-                type="button"
-                className="account-action is-danger"
-                onClick={() => setDialog("logout")}
-              >
-                <strong>{t("auth.sign_out")}</strong>
-                <span>{t("profile.sign_out_hint")}</span>
-              </button>
+            </h3>
+            {securityOpen ? (
+            <div className="account-security-row">
+              <div className="account-security-row-copy">
+                <h4 className="account-security-row-title">
+                  <LockIcon size={17} />
+                  {t("auth.password_title")}
+                </h4>
+                <p className="account-security-row-desc">
+                  {t("profile.change_password_hint")}
+                </p>
+              </div>
+              <Button onClick={() => setPasswordOpen(true)}>
+                {t("auth.password_title")}
+              </Button>
             </div>
+            ) : null}
+            {passwordOpen ? (
+              <ChangePasswordDialog onClose={() => setPasswordOpen(false)} />
+            ) : null}
           </section>
         </>
       ) : (
-        <section className="card" aria-label={t("profile.tab_prefs")}>
+        <section className="account-prefs-section" aria-label={t("profile.tab_prefs")}>
           <SectionTitle
             title={t("profile.prefs_title")}
             description={t("profile.prefs_desc")}
@@ -218,6 +237,13 @@ export function ProfilePage() {
                 <span>{t("profile.prefs_lang_hint")}</span>
               </div>
               <LanguageSwitch className="account-prefs-control" />
+            </div>
+            <div className="account-prefs-row">
+              <div className="account-prefs-copy">
+                <strong>{t("profile.prefs_theme")}</strong>
+                <span>{t("profile.prefs_theme_hint")}</span>
+              </div>
+              <ThemePref />
             </div>
             <div className="account-prefs-row">
               <div className="account-prefs-copy">
@@ -244,15 +270,6 @@ export function ProfilePage() {
         </section>
       )}
 
-      {dialog === "password" ? (
-        <ChangePasswordDialog onClose={() => setDialog("")} />
-      ) : null}
-      {dialog === "recharge" ? (
-        <RechargeTipDialog onClose={() => setDialog("")} />
-      ) : null}
-      {dialog === "logout" ? (
-        <LogoutConfirmDialog onClose={() => setDialog("")} />
-      ) : null}
     </main>
   );
 }

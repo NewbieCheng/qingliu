@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { api } from "@/shared/api/client.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
+import { LanguageSwitch } from "@/shared/ui/LanguageSwitch.jsx";
 import { RefreshIcon, XIcon } from "@/shared/ui/icons.jsx";
 
 // 人机验证挑战：与「今天不加班」工作台同一套点击式验证码，行为完全对齐
@@ -251,16 +252,19 @@ export function CaptchaChallenge({ open, title, reason, onCancel, onSolved }) {
       >
         <header className="auth-modal-head">
           <h2 id="auth-challenge-title">{title || t("captcha.title")}</h2>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="auth-modal-close"
-            aria-label={t("captcha.close")}
-            onClick={onCancel}
-          >
-            <XIcon size={15} />
-          </Button>
+          <div className="auth-modal-head-actions">
+            <LanguageSwitch className="language-switch--captcha" />
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="auth-modal-close"
+              aria-label={t("captcha.close")}
+              onClick={onCancel}
+            >
+              <XIcon size={15} />
+            </Button>
+          </div>
         </header>
 
         <p className="auth-modal-reason">
@@ -281,6 +285,17 @@ export function CaptchaChallenge({ open, title, reason, onCancel, onSolved }) {
           ) : (
             <span className="auth-step auth-step--single">{loading ? t("captcha.loading") : promptHint}</span>
           )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="auth-ghost auth-challenge-refresh"
+            aria-label={t("captcha.refresh")}
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            <RefreshIcon size={15} />
+          </Button>
         </div>
 
         {(prompt === "click_size_asc" || prompt === "click_size_desc") && (
@@ -322,17 +337,6 @@ export function CaptchaChallenge({ open, title, reason, onCancel, onSolved }) {
               </span>
             ))}
           </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="auth-ghost auth-challenge-refresh"
-            aria-label={t("captcha.refresh")}
-            onClick={() => void load()}
-            disabled={loading}
-          >
-            <RefreshIcon size={15} />
-          </Button>
         </div>
 
         {error && (

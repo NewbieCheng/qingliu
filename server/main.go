@@ -590,6 +590,13 @@ func (a *App) mux() http.Handler {
 		if page < 1 {
 			page = 1
 		}
+		pageSize, _ := strconv.Atoi(q.r.URL.Query().Get("page_size"))
+		if pageSize < 1 {
+			pageSize = 20
+		}
+		if pageSize > 100 {
+			pageSize = 100
+		}
 		// 列表与 allowed() 用同一口径（团队管理员看企业全部；非管理员看授权；个人看自己的）。
 		where, args := scopeWhere(q.customerAccess(), "c")
 		where += " AND c.name LIKE ?"
@@ -608,9 +615,9 @@ func (a *App) mux() http.Handler {
 			bad(400, "未知筛选")
 		}
 		count := s.one("SELECT COUNT(*) AS n FROM ql_customers c WHERE "+where, args...)
-		args = append(args, 20, (page-1)*20)
+		args = append(args, pageSize, (page-1)*pageSize)
 		clients := s.query("SELECT c.id,c.name,c.created,(SELECT COUNT(*) FROM ql_documents d WHERE d.customer_id=c.id) AS doc_count,(SELECT COUNT(*) FROM ql_jobs j WHERE j.customer_id=c.id AND j.status IN ('queued','running')) AS running FROM ql_customers c WHERE "+where+" ORDER BY c.created DESC LIMIT ? OFFSET ?", args...)
-		q.json(Object{"clients": clients, "count": count["n"], "page": page})
+		q.json(Object{"clients": clients, "count": count["n"], "page": page, "page_size": pageSize})
 	}))
 	m.HandleFunc("POST /api/clients", a.route(func(q *request) {
 		b := q.body()
@@ -704,17 +711,25 @@ func (a *App) mux() http.Handler {
 		if page < 1 {
 			page = 1
 		}
-		start := (page - 1) * 50
+		pageSize, _ := strconv.Atoi(q.r.URL.Query().Get("page_size"))
+		if pageSize < 1 {
+			pageSize = 50
+		}
+		if pageSize > 100 {
+			pageSize = 100
+		}
+		start := (page - 1) * pageSize
 		if start > len(filtered) {
 			start = len(filtered)
 		}
-		end := start + 50
+		end := start + pageSize
 		if end > len(filtered) {
 			end = len(filtered)
 		}
 		data["rows"] = filtered[start:end]
 		data["row_count"] = len(filtered)
 		data["page"] = page
+		data["page_size"] = pageSize
 		// 案件包里的 jobs 与 /jobs 一致：库内存英文/key，出站再按请求语言翻译。
 		locale := localeFromRequest(q.r)
 		if jobs, ok := data["jobs"].([]Object); ok {

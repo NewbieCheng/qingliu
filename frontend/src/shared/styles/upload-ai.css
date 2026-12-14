@@ -32,6 +32,10 @@
   outline:2px solid rgba(30,74,64,.35);
   outline-offset:1px;
 }
+/* 授权弹窗：说明行 + 字段上下排布，控件统一 36px */
+.case-grant-desc{margin:0 0 14px;font-size:13px;line-height:1.6;color:var(--ql-muted)}
+.case-grant-dialog .ql-select-trigger,
+.clients-access-dialog .ql-select-trigger{height:36px;min-height:36px;border-radius:var(--r-md,10px)}
 .ai-toolbar-trigger{
   position:relative;display:inline-flex;align-items:center;gap:6px;
   min-height:26px;padding:3px 12px 3px 8px;margin:0;border-radius:2px;
@@ -253,36 +257,34 @@
 .accounting-panel{margin:0 0 12px}
 .accounting-label{display:inline-flex;align-items:center;gap:4px}
 .accounting-note-tip{
-  display:inline-grid;place-items:center;width:16px;height:16px;padding:0;
+  display:inline-grid;place-items:center;width:16px;height:auto;min-width:16px;min-height:0;padding:0;
   border:0;border-radius:999px;background:transparent;color:var(--ql-muted);
   vertical-align:middle;cursor:help;
 }
+.accounting-note-tip svg{display:block}
 .accounting-note-tip:hover{color:var(--ql-forest)}
 .accounting-note-tip:focus,.accounting-note-tip:focus-visible{outline:none}
-.coverage-card{padding:8px 0 10px;margin-top:10px;border-top:1px solid var(--ql-line)}
+.coverage-card{padding:14px 0 4px;margin-top:14px;border-top:1px solid var(--ql-line)}
 .coverage-head{
-  display:flex;align-items:baseline;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;
-  margin:0 0 8px;
+  display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+  margin:0 0 14px;
 }
 .coverage-head-copy{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
-.coverage-card h2{margin:0;font-size:14px;font-weight:650;color:var(--ql-ink);white-space:nowrap}
-.coverage-lead{margin:0;font-size:12px;line-height:1.35;min-width:0}
-.coverage-how{margin:0;font-size:11px;line-height:1.35;color:var(--ql-muted);white-space:nowrap}
-.coverage-form fieldset{margin:0;padding:0;border:0;min-width:0}
-.coverage-row{
-  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+.coverage-card h2{margin:0;font-size:16px;font-weight:650;color:var(--ql-ink);white-space:nowrap}
+.coverage-lead{margin:0;font-size:12.5px;line-height:1.35;color:var(--ql-muted);min-width:0}
+.coverage-form fieldset{margin:0;padding:0;border:0;min-width:0;display:grid;gap:14px}
+.coverage-note-field{display:grid;gap:6px;margin:0}
+.coverage-note-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.coverage-note-head>span:first-child{font-size:12px;font-weight:650;color:var(--ql-muted)}
+.coverage-note-head .coverage-how{font-size:12px;line-height:1.35;color:var(--ql-muted)}
+.coverage-card .coverage-form .coverage-note-field textarea{
+  width:100%;min-height:76px;padding:10px 12px;font-size:13.5px;line-height:1.6;
+  border-radius:var(--r-md,10px);resize:vertical;font-family:inherit;
 }
-.coverage-note-inline{
-  display:flex;align-items:center;gap:6px;flex:1 1 220px;min-width:0;margin:0;
-}
-.coverage-note-inline>span{flex:0 0 auto;font-size:11px;color:var(--ql-muted);white-space:nowrap}
-.coverage-note-inline input{
-  flex:1 1 auto;min-width:0;min-height:28px;padding:4px 8px;font-size:13px;border-radius:2px;
-}
-.coverage-confirm{margin:0;flex:1 1 240px;font-size:12px}
-@media(max-width:720px){.coverage-how{white-space:normal}
-.coverage-row{align-items:stretch}
-.coverage-confirm{flex-basis:100%}}
+.coverage-actions-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.coverage-confirm{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.coverage-actions-row .btn{margin-left:auto}
+@media(max-width:720px){.coverage-actions-row .btn{margin-left:auto}}
 /* 统一折叠条：标题左对齐，右侧 Expand/Collapse 文案走 i18n，无左侧箭头 SVG */
 .fold-panel{margin-top:12px;border:1px solid var(--ql-line);border-radius:2px;overflow:hidden;background:#f7faf5}
 .fold-panel.fold-panel--card{margin-top:0}
@@ -440,6 +442,7 @@
 .ownership-family-pop,.review-rules-pop{right:auto;left:0;width:min(520px,94vw)}}
 .ownership-table th,.ownership-table td{padding:8px 10px;vertical-align:middle}
 .ownership-table th{padding-top:6px;padding-bottom:6px}
+.ownership-col-note{margin-left:6px;font-size:11.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ql-muted);white-space:nowrap}
 .ownership-doc-name{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 .ownership-doc-meta{display:block;margin-top:2px;font-size:11px;line-height:1.35;color:var(--ql-muted)}
 .ownership-card .ql-input-check input{min-height:32px;padding:5px 32px 5px 8px;font-size:13px}
@@ -496,7 +499,6 @@
 @media(max-width:760px){.checkout{flex-direction:column;align-items:stretch}
 .checkout-aside{align-self:stretch;width:100%;justify-content:flex-end}
 .checkout-qr{align-self:center}}
-@media(max-width:600px){.account-action-grid{grid-template-columns:1fr}}
 .ai-result{margin-top:14px;display:flex;flex-direction:column;gap:12px}
 .ai-summary{font-family:"Noto Serif SC",serif;font-size:15px;line-height:1.7;margin:0;color:var(--ql-ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 .ai-result h3{font-size:13px;letter-spacing:.08em;color:var(--ql-muted);margin:0 0 4px}

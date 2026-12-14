@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { toast } from "@/shared/ui/toast-api.js";
 
-export function Form({ onSave, children, className = "", success = "已保存" }) {
+export function Form({ onSave, children, className = "", success = "已保存", id }) {
   const [busy, setBusy] = useState(false);
   return (
     <form
+      id={id}
       className={className}
       onSubmit={async (event) => {
         event.preventDefault();

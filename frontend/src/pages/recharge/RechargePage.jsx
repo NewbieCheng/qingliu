@@ -3,7 +3,7 @@ import { useI18n } from "@/shared/i18n/index.jsx";
 import { Loading } from "@/shared/ui/Loading.jsx";
 import { RequestErrorAlert } from "@/shared/ui/RequestErrorAlert.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
-import { ChromeAccessory } from "@/shared/layout/ChromeTitle.jsx";
+import { ChromeRight } from "@/shared/layout/ChromeTitle.jsx";
 import {
   LedgerTable,
   getEmbedRechargeUrl,
@@ -21,7 +21,7 @@ export function RechargePage() {
   const [ledgers, setLedgers] = useState([]);
   const [ledgerPage, setLedgerPage] = useState(1);
   const [ledgerTotal, setLedgerTotal] = useState(0);
-  const LEDGER_PAGE_SIZE = 10;
+  const [ledgerPageSize, setLedgerPageSize] = useState(10);
   const [error, setError] = useState("");
   const [errorRequestId, setErrorRequestId] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -31,9 +31,9 @@ export function RechargePage() {
     setErrorRequestId(requestError?.requestId || "");
   }
 
-  async function loadLedgers(page) {
+  async function loadLedgers(page, pageSize = ledgerPageSize) {
     try {
-      const ledgerData = await getLedgers({ page, pageSize: LEDGER_PAGE_SIZE });
+      const ledgerData = await getLedgers({ page, pageSize });
       const items = ledgerData.items || [];
       setLedgers(items);
       setLedgerTotal(ledgerData.total ?? ledgerData.count ?? items.length);
@@ -93,7 +93,7 @@ export function RechargePage() {
   }, [t]);
 
   const tabs = (
-    <ChromeAccessory>
+    <ChromeRight>
       <div className="account-tabs account-tabs--chrome" role="tablist" aria-label={t("billing.tabs_aria")}>
         <button
           type="button"
@@ -114,7 +114,7 @@ export function RechargePage() {
           {t("billing.tab_ledger")}
         </button>
       </div>
-    </ChromeAccessory>
+    </ChromeRight>
   );
 
   if (!loaded) {
@@ -159,9 +159,13 @@ export function RechargePage() {
           framed={false}
           ledgers={ledgers}
           page={ledgerPage}
-          pageSize={LEDGER_PAGE_SIZE}
+          pageSize={ledgerPageSize}
           total={ledgerTotal}
           onPageChange={(page) => void loadLedgers(page)}
+          onPageSizeChange={(size) => {
+            setLedgerPageSize(size);
+            void loadLedgers(1, size);
+          }}
         />
       )}
     </main>

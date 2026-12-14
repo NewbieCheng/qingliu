@@ -12,7 +12,7 @@ function truncateTitle(value, max = TITLE_MAX_CHARS) {
 // 顶栏：标题 + 按需配件（如个人信息页签）；积分已迁到侧栏 SpaceSwitcher。
 // 侧栏展开钮不在顶栏常驻：展开时在侧栏品牌右侧，收起时悬停 logo 才浮出（见 Sidebar）。
 export function Topbar({ railCollapsed }) {
-  const { title, accessoryHostRef, centerHostRef } = useChromeTitle();
+  const { title, accessoryHostRef, centerHostRef, rightHostRef } = useChromeTitle();
   const displayTitle = title ? truncateTitle(title) : "";
 
   return (
@@ -28,7 +28,7 @@ export function Topbar({ railCollapsed }) {
         <div className="topbar-accessory" ref={accessoryHostRef} />
       </div>
       <div className="topbar-center" ref={centerHostRef} />
-      <div className="topbar-links" aria-hidden="true" />
+      <div className="topbar-links" ref={rightHostRef} />
     </header>
   );
 }

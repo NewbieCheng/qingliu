@@ -98,7 +98,7 @@ export function AdminPage() {
   }
 
   function refuseTeamAction() {
-    toast(t("admin.team_locked_hint"), "error");
+    toast(t("admin.team_locked_hint"), "warning");
   }
 
   return (

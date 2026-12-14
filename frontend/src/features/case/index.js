@@ -5,7 +5,6 @@ export { DocumentList } from "./components/DocumentList.jsx";
 export { AccountingSummary } from "./components/AccountingSummary.jsx";
 export { RangeForm } from "./components/RangeForm.jsx";
 export { RuleEditor } from "./components/RuleEditor.jsx";
-export { CaseAdminGrant } from "./components/CaseAdminGrant.jsx";
 export { UploadStep } from "./components/steps/UploadStep.jsx";
 export { OwnershipStep } from "./components/steps/OwnershipStep.jsx";
 export { ReviewStep } from "./components/review/ReviewStep.jsx";

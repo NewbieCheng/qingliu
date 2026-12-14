@@ -7,7 +7,7 @@ import { toast } from "@/shared/ui/toast-api.js";
 import { useAuth } from "../context.js";
 import { CaptchaChallenge } from "./CaptchaChallenge.jsx";
 import { EnterpriseApplyPanel } from "./EnterpriseApplyPanel.jsx";
-import { BuildingIcon, UserIcon } from "@/shared/ui/icons.jsx";
+import { BuildingIcon, HashIcon, LockIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
 // 注册与工作台完全同源：同一张邀请码表、同一套邮箱验证码与人机验证。
@@ -24,6 +24,7 @@ export function RegisterForm({ onDone }) {
   const [intent, setIntent] = useState("personal");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [passwordValue, setPasswordValue] = useState("");
   const [extrasOpen, setExtrasOpen] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -150,8 +151,11 @@ export function RegisterForm({ onDone }) {
       {intent === "enterprise" ? (
         <EnterpriseApplyPanel />
       ) : (
-        <Form
-          className="auth-form"
+        <>
+        <div className="auth-panel-scroll">
+          <Form
+            id="register-form"
+            className="auth-form"
           success={t("auth.register_success")}
           onSave={async (form) => {
             const password = String(form.get("password"));
@@ -172,16 +176,19 @@ export function RegisterForm({ onDone }) {
         >
           <label className="auth-field">
             <span className="auth-label">{t("auth.email")}</span>
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength="120"
-              placeholder="name@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
+            <span className="auth-input-wrap auth-input-wrap--icon">
+              <MailIcon size={16} className="auth-field-icon" />
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength="120"
+                placeholder="name@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </span>
           </label>
 
           <label className="auth-field">
@@ -205,14 +212,17 @@ export function RegisterForm({ onDone }) {
           <label className="auth-field">
             <span className="auth-label">{t("auth.email_code")} *</span>
             <div className="auth-code-row">
-              <input
-                name="code"
-                required
-                maxLength="8"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                placeholder={t("auth.code_placeholder")}
-              />
+              <span className="auth-input-wrap auth-input-wrap--icon auth-code-input">
+                <HashIcon size={16} className="auth-field-icon" />
+                <input
+                  name="code"
+                  required
+                  maxLength="8"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder={t("auth.code_placeholder")}
+                />
+              </span>
               <Button type="button" variant="outline" onClick={requestCode} disabled={sending || cooldown > 0}>
                 {sending ? t("auth.sending") : cooldown > 0 ? t("auth.resend_in", { seconds: cooldown }) : codeSent ? t("auth.resend") : t("auth.send_code")}
               </Button>
@@ -221,29 +231,39 @@ export function RegisterForm({ onDone }) {
 
           <label className="auth-field">
             <span className="auth-label">{t("auth.password")} *</span>
-            <input
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength="8"
-              maxLength="72"
-              placeholder={t("auth.password_new_placeholder")}
-            />
+            <span className="auth-input-wrap auth-input-wrap--icon">
+              <LockIcon size={16} className="auth-field-icon" />
+              <input
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength="8"
+                maxLength="72"
+                placeholder={t("auth.password_new_placeholder")}
+                value={passwordValue}
+                onChange={(event) => setPasswordValue(event.target.value)}
+              />
+            </span>
           </label>
 
+          {passwordValue.length > 0 && (
           <label className="auth-field">
             <span className="auth-label">{t("auth.confirm_password")} *</span>
-            <input
-              name="confirm_password"
-              type="password"
-              autoComplete="new-password"
-              required
-              minLength="8"
-              maxLength="72"
-              placeholder={t("auth.confirm_password_placeholder")}
-            />
+            <span className="auth-input-wrap auth-input-wrap--icon">
+              <LockIcon size={16} className="auth-field-icon" />
+              <input
+                name="confirm_password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength="8"
+                maxLength="72"
+                placeholder={t("auth.confirm_password_placeholder")}
+              />
+            </span>
           </label>
+          )}
 
           <label className="auth-field">
             <span className="auth-label">{t("auth.invite_code")} *</span>
@@ -277,8 +297,11 @@ export function RegisterForm({ onDone }) {
             {t("auth.register_note")}
           </p>
 
-          <Button type="submit" size="lg" className="auth-submit">{t("auth.register_button")}</Button>
-        </Form>
+          </Form>
+        </div>
+
+        <Button type="submit" form="register-form" size="lg" className="auth-submit">{t("auth.register_button")}</Button>
+        </>
       )}
       </div>
 

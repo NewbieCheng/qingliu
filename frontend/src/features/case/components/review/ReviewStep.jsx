@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FileTextIcon, PlusIcon, XIcon } from "@/shared/ui/icons.jsx";
 import { Pagination } from "@/shared/ui/Pagination.jsx";
+import { Select } from "@/shared/ui/Select.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { FoldPanel } from "@/shared/ui/FoldPanel.jsx";
 import { AIAnalysisPanel } from "@/features/ai-analysis/index.js";
@@ -30,6 +31,8 @@ export function ReviewStep({
   onQueryChange,
   page,
   onPageChange,
+  pageSize = 50,
+  onPageSizeChange,
   onRangeChange,
   onReview,
   onAIAdopt,
@@ -189,14 +192,31 @@ export function ReviewStep({
                 <p className="muted">{t("case.review.all_out_of_range")}</p>
               ) : null}
             </div>
-            <Pagination
-              page={page}
-              canPrevious={page !== 1}
-              canNext={reviewCanNext(page, data.row_count)}
-              onPrevious={() => onPageChange(page - 1)}
-              onNext={() => onPageChange(page + 1)}
-              label={reviewPagerLabel(page, data.row_count)}
-            />
+            <div className="review-table-foot-pager">
+              <label className="page-size-select">
+                每页
+                <Select
+                  aria-label="每页条数"
+                  value={pageSize}
+                  onChange={(event) => onPageSizeChange?.(Number(event.target.value))}
+                >
+                  {[10, 20, 50].map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </Select>
+                条
+              </label>
+              <Pagination
+                page={page}
+                canPrevious={page !== 1}
+                canNext={reviewCanNext(page, data.row_count, pageSize)}
+                onPrevious={() => onPageChange(page - 1)}
+                onNext={() => onPageChange(page + 1)}
+                label={reviewPagerLabel(page, data.row_count, pageSize)}
+              />
+            </div>
           </div>
           {highAI.length > 0 || adoptedAI.length > 0 ? (
             <div

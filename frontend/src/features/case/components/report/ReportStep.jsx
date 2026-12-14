@@ -38,10 +38,7 @@ function ReportNumbers({ summary, t }) {
     ? quarterEntries
     : quarterEntries.slice(0, VISIBLE_QUARTERS);
   return (
-    <section className="card report-card report-numbers-card">
-      <header className="report-card-head">
-        <h2>{t("case.report.calculation_basis")}</h2>
-      </header>
+    <>
       <div className="grid2 report-numbers">
         <div>
           <span>{t("case.report.period_average")}</span>
@@ -116,7 +113,7 @@ function ReportNumbers({ summary, t }) {
           </Button>
         ) : null}
       </FoldPanel>
-    </section>
+    </>
   );
 }
 
@@ -130,21 +127,25 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
     : t("case.report.ready_for_review");
 
   return (
-    <section className="card report-card report-submit-card">
-      <header className="report-card-head">
-        <h2>
-          {canSign
-            ? t("case.report.sign_title")
-            : t("case.report.submit_generate_title")}
-        </h2>
-        {!blocked ? <p className="success report-ready">{readyHint}</p> : null}
-      </header>
+    <>
+      {!blocked ? <p className="success report-ready">{readyHint}</p> : null}
       {blocked ? (
         <div className="notice report-notice" role="status">
           <div className="report-notice-head">
             <strong>{t("case.report.formal_incomplete")}</strong>
-            <span className="report-notice-count">
-              {t("case.report.blockers_count", { count: data.problems.length })}
+            <span className="report-notice-head-end">
+              <span className="report-notice-count">
+                {t("case.report.blockers_count", { count: data.problems.length })}
+              </span>
+              {onStepChange ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onStepChange("review")}
+                >
+                  {t("case.report.fix_in_review")}
+                </Button>
+              ) : null}
             </span>
           </div>
           <ul className="report-notice-list">
@@ -160,17 +161,6 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
               );
             })}
           </ul>
-          {onStepChange ? (
-            <div className="report-notice-foot">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onStepChange("review")}
-              >
-                {t("case.report.fix_in_review")}
-              </Button>
-            </div>
-          ) : null}
         </div>
       ) : null}
       <div className={`report-submit-actions${canSign ? " is-secondary" : ""}`}>
@@ -231,7 +221,7 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
           </div>
         </Form>
       ) : null}
-    </section>
+    </>
   );
 }
 
@@ -272,21 +262,14 @@ function ReportVersions({ cid, data, t }) {
 
   if (data.reports.length === 0) {
     return (
-      <section className="card report-card report-versions-card is-empty">
-        <p className="muted report-versions-empty">
-          <span>{t("case.report.saved_versions")}</span>
-          {t("case.report.saved_versions_empty")}
-        </p>
-      </section>
+      <div className="report-versions-empty">
+        <p className="muted">{t("case.report.saved_versions_empty")}</p>
+      </div>
     );
   }
 
   return (
-    <section className="card report-card report-versions-card">
-      <header className="report-card-head">
-        <h2>{t("case.report.saved_versions")}</h2>
-        <span className="muted report-versions-count">{data.reports.length}</span>
-      </header>
+    <>
       {visible.map((report) => (
         <div className="report-item" key={report.id}>
           <div className="report-item-copy">
@@ -366,7 +349,7 @@ function ReportVersions({ cid, data, t }) {
           )}
         </Modal>
       ) : null}
-    </section>
+    </>
   );
 }
 
@@ -381,32 +364,69 @@ export function ReportStep({
   onStepChange,
 }) {
   const { t } = useI18n();
+  const blocked = data.problems.length > 0;
+  const canSign = user.role !== "sales" && user.role !== "readonly";
+  // 有待处理项时默认停在复核与签发页签；无阻塞先看测算依据。
+  const [tab, setTab] = useState(() => (blocked ? "submit" : "basis"));
+  const tabs = [
+    { id: "basis", label: t("case.report.calculation_basis") },
+    {
+      id: "submit",
+      label: canSign
+        ? t("case.report.sign_title")
+        : t("case.report.submit_generate_title"),
+      count: blocked ? data.problems.length : 0,
+      warn: blocked,
+      countLabel: blocked
+        ? t("case.report.blockers_count", { count: data.problems.length })
+        : "",
+    },
+    {
+      id: "versions",
+      label: t("case.report.saved_versions"),
+      count: data.reports.length,
+      countLabel: t("case.report.saved_versions"),
+    },
+  ];
   return (
-    <div className="report-layout">
-      <section className="card report-card report-ai-jump">
-        <div className="report-ai-jump-copy">
-          <strong>{t("case.report.ai_belongs_review")}</strong>
-          <p>{t("case.report.ai_belongs_review_hint")}</p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => onStepChange?.("review")}
-        >
-          {t("case.report.go_review_ai")}
-        </Button>
-      </section>
-      <ReportNumbers summary={summary} t={t} />
-      <SubmitPanel
-        data={data}
-        user={user}
-        onGenerate={onGenerate}
-        onSubmit={onSubmit}
-        onFormal={onFormal}
-        onStepChange={onStepChange}
-        t={t}
-      />
-      <ReportVersions cid={cid} data={data} t={t} />
-    </div>
+    <section className="card report-panel">
+      <div className="report-tabs" role="tablist" aria-label={t("case.report.panel_tabs")}>
+        {tabs.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.id}
+            className={`report-tab${tab === item.id ? " is-active" : ""}`}
+            onClick={() => setTab(item.id)}
+          >
+            <span>{item.label}</span>
+            {item.count ? (
+              <span
+                className={`report-tab-count${item.warn ? " is-warn" : ""}`}
+                title={item.countLabel}
+              >
+                {item.count}
+              </span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+      <div className="report-tab-body" role="tabpanel">
+        {tab === "basis" ? <ReportNumbers summary={summary} t={t} /> : null}
+        {tab === "submit" ? (
+          <SubmitPanel
+            data={data}
+            user={user}
+            onGenerate={onGenerate}
+            onSubmit={onSubmit}
+            onFormal={onFormal}
+            onStepChange={onStepChange}
+            t={t}
+          />
+        ) : null}
+        {tab === "versions" ? <ReportVersions cid={cid} data={data} t={t} /> : null}
+      </div>
+    </section>
   );
 }

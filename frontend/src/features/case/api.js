@@ -26,11 +26,12 @@ function caseURL(cid, range) {
 
 // 核对页主数据：TTL 短（用户会改数据），且每次写操作后主动失效。
 // force=true 用于「刷新」按钮，跳过缓存直接回源。
-export function getCase(cid, { range, view, query, page, signal, force } = {}) {
+export function getCase(cid, { range, view, query, page, pageSize, signal, force } = {}) {
   const url = new URL(caseURL(cid, range), window.location.origin);
   url.searchParams.set("view", view);
   url.searchParams.set("q", query);
   url.searchParams.set("page", String(page));
+  if (pageSize) url.searchParams.set("page_size", String(pageSize));
   const path = url.pathname + url.search;
   return cacheQuery(() => api(path, undefined, { signal }), {
     key: KEY.caseView(cid, path),

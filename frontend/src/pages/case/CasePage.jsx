@@ -1,13 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "@/shared/router/index.js";
 import { Loading } from "@/shared/ui/Loading.jsx";
-import { toast } from "@/shared/ui/toast-api.js";
 import { CASE_STEPS } from "@/features/case/constants.js";
-import { isQingliuAdmin } from "@/shared/lib/constants.js";
 import { isInsufficientPointsError } from "@/shared/lib/billing.js";
 import { RechargeTipDialog } from "@/features/profile/index.js";
 import {
-  CaseAdminGrant,
   CaseHeader,
   CaseSteps,
   OwnershipStep,
@@ -32,6 +29,20 @@ export function CasePage({ cid, user }) {
   const [view, setView] = useState("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(() => {
+    const saved = Number(localStorage.getItem("ql.review.pageSize"));
+    return [10, 20, 50].includes(saved) ? saved : 50;
+  });
+
+  function changePageSize(next) {
+    setPageSize(next);
+    try {
+      localStorage.setItem("ql.review.pageSize", String(next));
+    } catch {
+      // 存储不可用时静默跳过，仅丢本次记忆
+    }
+    setPage(1);
+  }
   // 解析是计费入口：积分不足时后端回 402，这里直接拉起「前往充值」，
   // 不用让用户看着一行报错自己找充值页。
   const [rechargeOpen, setRechargeOpen] = useState(false);
@@ -64,6 +75,7 @@ export function CasePage({ cid, user }) {
     view,
     query,
     page,
+    pageSize,
   });
 
   if (!data) {
@@ -89,15 +101,6 @@ export function CasePage({ cid, user }) {
     <main className="case-page">
       <CaseHeader
         data={data}
-        adminAction={
-          isQingliuAdmin(user) &&
-          (user.kind || user.space?.kind) === "team" ? (
-            <CaseAdminGrant
-              onGrant={(payload) => mutate("grant", payload)}
-              onError={(message) => toast(message, "error")}
-            />
-          ) : null
-        }
       />
       <CaseSteps step={step} onChange={changeStep} />
       {error && (
@@ -140,6 +143,8 @@ export function CasePage({ cid, user }) {
           onQueryChange={setQuery}
           page={page}
           onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={changePageSize}
           onRangeChange={(next) => {
             setPage(1);
             setPeriod(next);

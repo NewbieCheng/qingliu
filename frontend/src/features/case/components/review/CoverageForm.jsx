@@ -27,7 +27,6 @@ export function CoverageForm({ data, onSave }) {
             })}
           </p>
         </div>
-        <p className="muted coverage-how">{t("case.coverage.how_to")}</p>
       </header>
       <Form
         className="coverage-form"
@@ -38,21 +37,25 @@ export function CoverageForm({ data, onSave }) {
           });
         }}
       >
-        <div className="coverage-row">
-          <label className="coverage-note-inline">
+        <label className="coverage-note-field">
+          <span className="coverage-note-head">
             <span>{t("case.coverage.note_label")}</span>
-            <input
-              name="note"
-              defaultValue={data.fields.coverage_note || ""}
-              placeholder={t("case.coverage.note_placeholder")}
-              autoComplete="off"
-            />
-          </label>
+            <span className="coverage-how">{t("case.coverage.how_to")}</span>
+          </span>
+          <textarea
+            name="note"
+            rows={3}
+            defaultValue={data.fields.coverage_note || ""}
+            placeholder={t("case.coverage.note_placeholder")}
+            autoComplete="off"
+          />
+        </label>
+        <div className="coverage-actions-row">
           <label className="check coverage-confirm">
             <input type="checkbox" name="confirmed" required />
             {t("case.coverage.confirm_checkbox")}
           </label>
-          <Button type="submit" size="sm" disabled={data.busy}>
+          <Button type="submit" disabled={data.busy}>
             {t("case.coverage.continue_to_report")}
           </Button>
         </div>

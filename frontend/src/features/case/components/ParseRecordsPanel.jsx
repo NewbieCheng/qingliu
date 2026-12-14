@@ -1,15 +1,17 @@
 import React, { useEffect, useMemo, useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { DOCUMENT_STATUS, SOURCES } from "@/shared/lib/constants.js";
 import { StatusBadge } from "@/shared/ui/Badge.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { Button } from "@/shared/ui/Button.jsx";
-import { RefreshIcon } from "@/shared/ui/icons.jsx";
+import { Pagination } from "@/shared/ui/Pagination.jsx";
+import { Select } from "@/shared/ui/Select.jsx";
+import { ChevronDownIcon, RefreshIcon } from "@/shared/ui/icons.jsx";
 import { generalParse, reparseBatch } from "../api.js";
 import { ParseDetailDialog } from "./ParseDetailDialog.jsx";
 import "./parse-records.css";
 
-const PAGE_SIZE = 5;
 const VERDICT_TONE = { ok: "green", suspect: "amber", fail: "red" };
 
 function caseIdFromPath() {
@@ -17,12 +19,13 @@ function caseIdFromPath() {
   return m ? m[1] : "";
 }
 
-// 解析记录快捷面板：编号列表 + 5/页 + 全选 + 查看大弹窗 + 勾选后批量重新解析。
+// 解析记录快捷面板：编号列表 + 每页可调 + 全选 + 查看大弹窗 + 勾选后批量重新解析。
 // 用户勾选历史资料 → 作为一批重新放回解析（复用 reparse），无需再次上传。
 export function ParseRecordsPanel({ data, onReparsed }) {
   const { t } = useI18n();
   const docs = data?.docs || [];
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
   const [selected, setSelected] = useState(() => new Set());
   const [detail, setDetail] = useState(null);
   const [generalResult, setGeneralResult] = useState(null);
@@ -31,17 +34,16 @@ export function ParseRecordsPanel({ data, onReparsed }) {
   // 高成本操作先确认：重新解析会真花钱，不能一点就跑。
   const [confirming, setConfirming] = useState(false);
 
-  const totalPages = Math.max(1, Math.ceil(docs.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(docs.length / pageSize));
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
 
   const pageDocs = useMemo(
-    () => docs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
-    [docs, page],
+    () => docs.slice((page - 1) * pageSize, page * pageSize),
+    [docs, page, pageSize],
   );
-  const allOnPageSelected =
-    pageDocs.length > 0 && pageDocs.every((d) => selected.has(d.id));
+  const pageSelectedCount = pageDocs.filter((d) => selected.has(d.id)).length;
 
   function toggle(id) {
     setSelected((prev) => {
@@ -52,11 +54,17 @@ export function ParseRecordsPanel({ data, onReparsed }) {
     });
   }
 
-  function togglePage() {
+  // 快捷选择菜单动作：全选 / 反选 / 取消（仅作用于本页条目）
+  function applyPageSelection(mode) {
     setSelected((prev) => {
       const next = new Set(prev);
-      if (allOnPageSelected) pageDocs.forEach((d) => next.delete(d.id));
-      else pageDocs.forEach((d) => next.add(d.id));
+      pageDocs.forEach((d) => {
+        if (mode === "clear") next.delete(d.id);
+        else if (mode === "invert") {
+          if (next.has(d.id)) next.delete(d.id);
+          else next.add(d.id);
+        } else next.add(d.id);
+      });
       return next;
     });
   }
@@ -103,11 +111,42 @@ export function ParseRecordsPanel({ data, onReparsed }) {
       <div className="pr-header">
         <div className="pr-header-copy">
           <h3 className="pr-title">解析记录</h3>
-          <span className="pr-count muted">
-            {docs.length} 份 · 勾选后可重新解析
-          </span>
         </div>
         <div className="pr-actions">
+          <DropdownMenu.Root>
+            <DropdownMenu.Trigger
+              className="btn btn-outline btn-compact pr-action-trigger"
+              aria-label="快捷选择本页资料"
+            >
+              快捷选择
+              <ChevronDownIcon size={12} />
+            </DropdownMenu.Trigger>
+            <DropdownMenu.Portal>
+              <DropdownMenu.Content className="pr-action-menu" sideOffset={6} align="end">
+                <DropdownMenu.Item
+                  className="pr-action-menu-item"
+                  disabled={pageSelectedCount === pageDocs.length}
+                  onSelect={() => applyPageSelection("all")}
+                >
+                  全选本页
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="pr-action-menu-item"
+                  disabled={pageSelectedCount === 0}
+                  onSelect={() => applyPageSelection("invert")}
+                >
+                  反选本页
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                  className="pr-action-menu-item"
+                  disabled={pageSelectedCount === 0}
+                  onSelect={() => applyPageSelection("clear")}
+                >
+                  取消全选
+                </DropdownMenu.Item>
+              </DropdownMenu.Content>
+            </DropdownMenu.Portal>
+          </DropdownMenu.Root>
           {confirming ? (
             <span className="pr-confirm" role="alert">
               将消耗积分
@@ -131,16 +170,15 @@ export function ParseRecordsPanel({ data, onReparsed }) {
               title="重新调用 AI 解析，会消耗积分"
               onClick={() => setConfirming(true)}
             >
-              <RefreshIcon size={13} />{selected.size > 0 ? `重新解析 ${selected.size}` : "重新解析"}
+              <RefreshIcon size={13} />{`重新解析（${selected.size}份）`}
             </Button>
           )}
         </div>
       </div>
 
       <div className="pr-list">
-        {pageDocs.map((doc, i) => {
+        {pageDocs.map((doc) => {
           const meta = doc.meta || {};
-          const globalNo = (page - 1) * PAGE_SIZE + i + 1;
           const verdict = meta.verdict;
           const checked = selected.has(doc.id);
           return (
@@ -152,7 +190,6 @@ export function ParseRecordsPanel({ data, onReparsed }) {
                   onChange={() => toggle(doc.id)}
                 />
                 <span className="pr-check-box" aria-hidden="true" />
-                <span className="pr-no">{globalNo}</span>
               </label>
               <button
                 type="button"
@@ -184,15 +221,33 @@ export function ParseRecordsPanel({ data, onReparsed }) {
       </div>
 
       <div className="pr-footer">
-        <label className={`pr-selectall${allOnPageSelected ? " is-checked" : ""}`}>
-          <input type="checkbox" checked={allOnPageSelected} onChange={togglePage} />
-          <span className="pr-check-box" aria-hidden="true" />
-          本页全选
-        </label>
         <div className="pr-pager">
-          <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>上一页</Button>
-          <span>{page} / {totalPages}</span>
-          <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>下一页</Button>
+          <label className="page-size-select">
+            每页
+            <Select
+              aria-label="每页条数"
+              value={pageSize}
+              onChange={(event) => {
+                setPageSize(Number(event.target.value));
+                setPage(1);
+              }}
+            >
+              {[5, 10, 20].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </Select>
+            条
+          </label>
+          <Pagination
+            page={page}
+            label={`${page} / ${totalPages}`}
+            canPrevious={page > 1}
+            canNext={page < totalPages}
+            onPrevious={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
+          />
         </div>
       </div>
 

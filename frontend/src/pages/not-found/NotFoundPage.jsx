@@ -2,7 +2,7 @@ import React from "react";
 import { Link } from "@/shared/router/index.js";
 import { Button } from "@/shared/ui/Button.jsx";
 import { EmptyState } from "@/shared/ui/EmptyState.jsx";
-import { ArrowLeftIcon } from "@/shared/ui/icons.jsx";
+import { DoorOpenIcon } from "@/shared/ui/icons.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
 export function NotFoundPage() {
@@ -13,7 +13,7 @@ export function NotFoundPage() {
         <p>{t("route.not_found_help")}</p>
         <Button asChild variant="ghost" className="back">
           <Link to="/">
-            <ArrowLeftIcon />
+            <DoorOpenIcon size={15} />
             {t("route.back_customers")}
           </Link>
         </Button>

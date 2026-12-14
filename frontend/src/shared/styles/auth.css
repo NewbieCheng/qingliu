@@ -15,6 +15,7 @@
   place-items: center;
   padding: clamp(16px, 3vw, 40px);
   background:
+    url("/qingliu/page-background.svg") center / cover no-repeat,
     radial-gradient(ellipse 70% 60% at 12% 0%, rgba(30, 74, 64, 0.09), transparent 62%),
     radial-gradient(ellipse 60% 55% at 92% 100%, rgba(155, 106, 67, 0.08), transparent 60%),
     var(--ql-paper);
@@ -24,8 +25,12 @@
 .auth-sheet {
   display: grid;
   grid-template-columns: minmax(360px, 0.94fr) minmax(400px, 1fr);
+  /* 行高跟上限走：否则行按内容撑满、面板被底稿裁剪而不是内部滚动 */
+  grid-template-rows: minmax(0, 1fr);
   width: min(1160px, 100%);
   min-height: min(664px, calc(100vh - 64px));
+  /* 高度封顶：注册表单再长也不撑高整页，超长由右侧面板内部滚动（见 .auth-panel） */
+  max-height: calc(100dvh - 80px);
   background: var(--ql-surface);
   border: 1px solid var(--ql-line);
   /* 偏移 + 柔化投影，纸压在桌上的那一层厚度 */
@@ -43,6 +48,15 @@
   overflow: hidden;
   color: #f1f4ee;
   background: linear-gradient(168deg, #1d4a40 0%, #173f37 46%, #102c26 100%);
+}
+
+/* 素材包波纹：透明 SVG 叠在墨绿渐变上，随面板任意高度 cover 铺满（替代位图插画，无接缝） */
+.auth-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/qingliu/brand-waves.svg") center / cover no-repeat;
+  pointer-events: none;
 }
 
 /* 账本横线：封面就是一张放大到页边的账簿纸 */
@@ -98,48 +112,45 @@
   width: 100%;
   min-width: 0;
   padding: clamp(28px, 3.4vw, 46px) clamp(30px, 3.6vw, 52px) clamp(26px, 3vw, 40px);
-  padding-right: clamp(56px, 5vw, 76px);
 }
 
 .auth-brand {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
 }
 
 .auth-brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 54px;
+  height: 54px;
   flex: none;
-  align-self: center;
-  /* 图标本体是深墨绿，封面也是深墨绿：反白成纸色才能看见 */
-  filter: brightness(0) invert(1);
-  opacity: 0.94;
 }
 
 .auth-brand-name {
   font-family: "Noto Serif SC", "Songti SC", serif;
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: #f7f8f2;
 }
 
 .auth-brand-tag {
-  font-size: 10.5px;
+  padding-left: 12px;
+  border-left: 1px solid rgba(241, 244, 238, 0.35);
+  font-size: 11px;
+  line-height: 1.5;
   letter-spacing: 0.24em;
-  color: rgba(241, 244, 238, 0.62);
+  color: rgba(241, 244, 238, 0.72);
   white-space: nowrap;
 }
 
 .auth-cover-copy {
-  margin: auto 0;
-  padding: 40px 0 32px;
+  margin-top: clamp(30px, 4.5vh, 52px);
 }
 
 .auth-cover-headline {
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: clamp(27px, 2.7vw, 38px);
   font-weight: 600;
@@ -149,41 +160,138 @@
   word-break: keep-all;
 }
 
+/* 主标题里的金色强调词（可复核）与标题下的短金线 */
+.auth-cover-accent {
+  background: linear-gradient(180deg, #eed9a4 0%, #d9ab5e 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auth-cover-headline::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin-top: 18px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #d9ab5e, rgba(217, 171, 94, 0.25));
+}
+
 .auth-cover-sub {
   margin: 0;
-  max-width: 19em;
+  max-width: 25em;
   font-size: 13.5px;
   line-height: 1.95;
-  color: rgba(241, 244, 238, 0.78);
+  color: rgba(241, 244, 238, 0.8);
+}
+
+/* 素材包眉题：铜线 + 英文字距拉开的小字 */
+.auth-cover-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  color: rgba(217, 189, 131, 0.8);
+}
+
+.auth-cover-eyebrow span {
+  flex: none;
+  width: 22px;
+  height: 1px;
+  background: var(--ql-copper);
+}
+
+/* 玻璃底稿插画：素材包 ledger-hero.svg，透明底 contain 居中，高度封顶防注册态拉伸 */
+.auth-cover-hero {
+  width: min(520px, 100%);
+  margin: clamp(6px, 1.5vh, 18px) auto 0;
+}
+
+.auth-cover-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+}
+
+/* 英文标题/副文案更长：收小字号与间距，避免压到插画卡片 */
+html[lang="en-US"] .auth-cover-headline {
+  font-size: clamp(25px, 2.3vw, 33px);
+  line-height: 1.38;
+}
+
+html[lang="en-US"] .auth-cover-sub {
+  max-width: 28em;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+html[lang="en-US"] .auth-cover-copy {
+  margin-top: clamp(24px, 3.5vh, 40px);
 }
 
 .auth-cover-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 7px;
+  margin-top: auto;
+  /* padding 写全：base.css 的全局 footer{} 有左右 36px 内边距，不盖会挤窄这一行 */
+  padding: 16px 0 0;
+  border-top: 1px solid rgba(241, 244, 238, 0.18);
 }
 
 .auth-cover-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 5px 11px;
-  border: 1px solid rgba(199, 154, 107, 0.45);
-  border-radius: 2px;
-  font-size: 11.5px;
-  letter-spacing: 0.06em;
+  border: 1px solid rgba(199, 154, 107, 0.5);
+  border-radius: var(--r-full, 999px);
+  background: rgba(16, 44, 38, 0.42);
+  font-size: 11px;
+  letter-spacing: 0.05em;
   color: #e8cbaa;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-.auth-cover-note {
-  font-size: 10.5px;
-  letter-spacing: 0.18em;
-  color: rgba(241, 244, 238, 0.5);
+
+
+.auth-cover-badge svg {
+  flex: none;
+  color: #e8c37a;
 }
 
-/* —— 右页：凭证 —— */
+.auth-cover-badge-div {
+  width: 1px;
+  height: 10px;
+  background: rgba(232, 203, 170, 0.45);
+}
+
+.auth-cover-pill {
+  padding: 5px 11px;
+  border: 1px solid rgba(241, 244, 238, 0.16);
+  border-radius: var(--r-full, 999px);
+  background: rgba(241, 244, 238, 0.09);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: rgba(247, 248, 242, 0.88);
+  white-space: nowrap;
+}
+
+/* —— 右页：凭证（标题固定在上、中间表单区滚动、提交按钮钉底） —— */
 .auth-panel {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  min-height: 0;
   padding: clamp(30px, 3.6vw, 52px) clamp(24px, 3.2vw, 46px);
   background:
     linear-gradient(180deg, rgba(30, 74, 64, 0.02), transparent 40%),
@@ -191,11 +299,41 @@
 }
 
 .auth-panel-inner {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 372px;
+  height: 100%;
+}
+
+/* 中间填写区独立滚动：只有这块滑，标题/提交/链接都固定在区外；滚动条隐藏（滚轮/触控照常） */
+.auth-panel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.auth-panel-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 注册页签面板占满标题与底部提交区之间的高度，里面的滚动区才能内部滑动 */
+#auth-register-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 区外固定底部的提交按钮：与滚动区留间距（父级是注册页签面板，非 panel-inner 直子） */
+#auth-register-panel > .auth-submit {
+  flex: none;
+  margin-top: 22px;
 }
 
 .auth-panel-head {
+  flex: none;
   margin-bottom: 26px;
 }
 
@@ -213,14 +351,46 @@
   margin: 0;
 }
 
+/* 语言按钮本体：图标 + 当前语言 + 下箭头横向对齐（登录页/弹窗/账户页共用） */
+.lang-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.lang-switch-btn svg {
+  flex: none;
+}
+
+/* 语言下拉菜单（Portal 渲染）：面板跟令牌翻色，层级压过人机验证弹窗 */
+.lang-switch-btn svg:last-of-type { transition: transform .18s ease; }
+.lang-switch-btn[data-state="open"] svg:last-of-type { transform: rotate(180deg); }
+.language-menu {
+  z-index: 90; min-width: 168px; padding: 5px;
+  border: 1px solid var(--ql-line); border-radius: 10px; background: var(--ql-surface);
+  box-shadow: 0 14px 36px rgba(18, 33, 28, .18);
+  animation: ql-rise .14s ease-out both;
+}
+.language-menu-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 7px 9px; border-radius: 7px; color: var(--ql-ink);
+  font-size: 13px; line-height: 1.3; cursor: pointer; outline: none;
+}
+.language-menu-item[data-highlighted] { background: var(--ql-surface-2); }
+.language-menu-item[data-disabled] { color: var(--ql-muted); cursor: not-allowed; }
+.language-menu-check { flex: none; color: var(--ql-forest-deep); }
+.language-menu-soon { flex: none; font-size: 11px; color: var(--ql-muted); }
+
 .lang-switch-btn.language-switch--login {
   flex: 0 0 auto;
-  min-height: 32px;
-  padding: 6px 10px;
-  border: 1px solid #d9dfd8;
-  border-radius: 2px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: var(--r-full, 999px);
+  background: #fff;
   color: var(--ql-forest, #1e4a40);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: 0.04em;
@@ -239,12 +409,26 @@
 }
 
 .auth-panel-title {
+  position: relative;
   margin: 0 0 9px;
+  padding-bottom: 10px;
   font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: 25px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ql-ink);
+}
+
+/* 标题下的短铜线（登录页眉的标线） */
+.auth-panel-title::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  width: 46px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--ql-copper), rgba(155, 106, 67, 0.3));
 }
 
 .auth-panel-sub {
@@ -255,35 +439,58 @@
 }
 
 .auth-panel-foot {
+  flex: none;
   margin: 24px 0 0;
   padding-top: 16px;
   border-top: 1px solid #e6eae2;
   font-size: 11.5px;
   letter-spacing: 0.04em;
-  text-align: center;
+  text-align: right;
   color: #6b7a72;
 }
 
-/* —— 本地 DEV 预填账号（生产构建无此区块） —— */
+/* 页脚右下角署名小字（固定在面板底部，不随中间表单滚动） */
+.auth-panel-foot-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.auth-panel-foot-link:focus-visible {
+  outline: 2px solid rgba(30, 74, 64, 0.55);
+  outline-offset: 2px;
+}
+
+/* —— 本地 DEV 预填账号（生产构建无此区块）：提示文字 + 胶囊分段轨 —— */
 .auth-dev-presets {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 10px;
   margin: 0 0 14px;
 }
 
 .auth-dev-presets__hint {
-  font-size: 11px;
+  font-size: 11.5px;
   letter-spacing: 0.08em;
-  color: #8a968c;
-  margin-right: 2px;
+  color: #5f6d66;
+}
+
+.auth-dev-presets-track {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--ql-line);
+  border-radius: var(--r-full, 999px);
+  background: var(--ql-surface-2);
 }
 
 .auth-dev-presets button {
-  padding: 5px 10px;
+  padding: 5px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--r-full, 999px);
+  background: transparent;
   font-size: 12px;
-  border-radius: 4px;
+  font-weight: 600;
 }
 
 .auth-dev-presets button.is-active {
@@ -334,17 +541,21 @@
 .auth-tab::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
+  left: 50%;
+  bottom: 4px;
+  width: 44px;
+  height: 3px;
+  margin-left: -22px;
+  border-radius: var(--r-full, 999px);
   background: var(--ql-forest);
   transform: scaleX(0);
-  transform-origin: left center;
+  transform-origin: center center;
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* redesign 把页签收成胶囊并关掉 ::after；选中态在这里重新点亮为胶囊内底部的短线 */
 .auth-tab.is-active::after {
+  display: block;
   transform: scaleX(1);
 }
 
@@ -384,14 +595,6 @@
   color: #4d5b54;
 }
 
-.auth-label::before {
-  content: "";
-  width: 9px;
-  height: 1px;
-  background: var(--ql-copper);
-  opacity: 0.75;
-}
-
 .auth-field input {
   width: 100%;
   height: 44px;
@@ -419,23 +622,80 @@
   box-shadow: 0 0 0 3px rgba(30, 74, 64, 0.11);
 }
 
-/* 密码：输入框 + 眼睛按钮，眼睛落在框内 */
+/* 密码：输入框 + 眼睛按钮同排（flex 内嵌，眼睛固定在框内不跳位） */
 .auth-input-wrap {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-md, 12px);
 }
 
-.auth-field .auth-input-wrap input {
-  padding-right: 44px;
+.auth-input-wrap > input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 带眼睛钮的密码行：边框移到外层容器（同手机号单层框做法），
+   输入框无边框，眼睛钮真正在框内；选择器叠 .auth-form 压过通用 input 规则 */
+.auth-field .auth-input-wrap:has(.auth-eye) {
+  border: 1px solid #d3dbcf;
+  border-radius: var(--r-md, 12px);
+  background: #fff;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-field .auth-input-wrap:has(.auth-eye):hover {
+  border-color: #b9c5b6;
+}
+
+.auth-field .auth-input-wrap:has(.auth-eye):focus-within {
+  border-color: var(--ql-forest);
+  box-shadow: 0 0 0 3px rgba(30, 74, 64, 0.11);
+}
+
+.auth-form .auth-field .auth-input-wrap:has(.auth-eye) input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.auth-form .auth-field .auth-input-wrap:has(.auth-eye) input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 输入框前导图标：落在框内左侧，聚焦时跟随边框变松绿。
+   选择器叠满两层类：redesign 的通用 input 规则带两个 :not()（同级），
+   后加载会盖掉同级 padding，必须靠优先级压过它。 */
+.auth-field .auth-input-wrap.auth-input-wrap--icon input {
+  padding-left: 42px;
+}
+
+.auth-field-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: #8a968c;
+  pointer-events: none;
+}
+
+.auth-field:focus-within .auth-field-icon {
+  color: var(--ql-forest);
+}
+
+.auth-code-input {
+  flex: 1;
+  min-width: 0;
 }
 
 /* 眼睛按钮已走 Button(ghost/icon)：用两段类名压过 redesign 的 button.ghost
    padding（0,2,0 > 0,1,1），34px 框内不被横向 padding 挤扁图标。 */
-.auth-input-wrap .auth-eye {
-  position: absolute;
-  top: 50%;
-  right: 5px;
-  transform: translateY(-50%);
+.auth-field .auth-input-wrap .auth-eye {
+  flex: none;
+  margin-right: 5px;
   display: grid;
   place-items: center;
   width: 34px;
@@ -443,17 +703,17 @@
   min-height: 34px;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: 999px;
   background: transparent;
   color: #7c8a83;
 }
 
-.auth-input-wrap .auth-eye:hover {
-  background: rgba(30, 74, 64, 0.06);
+.auth-field .auth-input-wrap .auth-eye:hover {
+  background: transparent;
   color: var(--ql-forest);
 }
 
-.auth-input-wrap .auth-eye:focus-visible {
+.auth-field .auth-input-wrap .auth-eye:focus-visible {
   outline: 2px solid rgba(30, 74, 64, 0.55);
   outline-offset: 1px;
 }
@@ -532,6 +792,27 @@
   outline-offset: 2px;
 }
 
+/* 提交按钮：墨绿渐变 + 底边金线（压过 redesign.css 的同级基线，故用 .auth-form 前缀提级） */
+.auth-form .auth-submit {
+  height: 52px;
+  border-color: transparent;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #256859 0%, var(--ql-forest) 52%, var(--ql-forest-deep) 100%);
+  box-shadow: inset 0 -2px 0 rgba(199, 154, 107, 0.9), var(--shadow-md);
+  font-size: 15px;
+}
+
+.auth-form .auth-submit:hover:not(:disabled) {
+  border-color: transparent;
+  background: linear-gradient(180deg, #1e4a40 0%, var(--ql-forest-deep) 100%);
+  box-shadow: inset 0 -2px 0 rgba(199, 154, 107, 0.9), var(--shadow-lg);
+}
+
+.auth-form .auth-submit:disabled {
+  background: #ccd5cb;
+  box-shadow: none;
+}
+
 /* —— 表单下方的次要入口 —— */
 .auth-links {
   display: flex;
@@ -569,7 +850,7 @@
   align-items: stretch;
   width: 100%;
   border: 1px solid #d3dbcf;
-  border-radius: 2px;
+  border-radius: var(--r-md, 12px);
   background: #fff;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
@@ -594,23 +875,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-.auth-field .auth-phone-row input {
+/* 内层 input 必须无边框（单层框由外层行承担）：选择器叠 .auth-form 提级，
+   压过 redesign 通用 input 规则（两个 :not() 同级、后加载，原选择器会输给它出现双边框） */
+.auth-form .auth-field .auth-phone-row input {
   flex: 1;
   min-width: 0;
-  height: 42px;
+  height: 48px;
   padding: 0 13px;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--ql-ink);
-  font-size: 13.5px;
+  font-size: var(--fs-base, 14px);
 }
 
-.auth-field .auth-phone-row input::placeholder {
+.auth-form .auth-field .auth-phone-row input::placeholder {
   color: #67746d;
 }
 
-.auth-field .auth-phone-row input:focus {
+.auth-form .auth-field .auth-phone-row input:focus {
   outline: none;
   border: 0;
   background: transparent;
@@ -682,7 +965,9 @@
 
 .auth-enterprise-actions {
   display: flex;
+  align-items: stretch;
   gap: 10px;
+  margin-top: 14px;
 }
 
 .auth-enterprise-apply {
@@ -690,10 +975,14 @@
   margin-top: 0;
 }
 
-.auth-enterprise-copy {
+/* 复制按钮与提交按钮等高成套（选择器叠层压过通用按钮尺寸的高度） */
+.auth-enterprise-actions .auth-enterprise-copy {
   flex: 1;
-  height: 46px;
+  height: 50px;
+  min-height: 50px;
+  border-radius: var(--r-md, 12px);
   font-size: 14px;
+  font-weight: 600;
 }
 
 /* 微信客服弹窗：复用 auth-modal 骨架，只补卡片与步骤 */
@@ -852,7 +1141,7 @@
   height: 44px;
   padding: 0 14px;
   border: 1px solid #cfd8ca;
-  border-radius: 2px;
+  border-radius: var(--r-md, 12px);
   background: #fff;
   color: var(--ql-forest);
   font-size: 12px;
@@ -891,7 +1180,7 @@
   border: 1px solid var(--ql-line);
   border-radius: var(--r-xl, 26px);
   background: var(--ql-surface);
-  box-shadow: inset 0 3px 0 var(--ql-copper), 0 24px 60px -18px rgba(11, 27, 23, 0.55);
+  box-shadow: 0 24px 60px -18px rgba(11, 27, 23, 0.55);
   animation: auth-sheet-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -904,11 +1193,48 @@
 
 .auth-modal-head h2 {
   margin: 0;
+  min-width: 0;
   font-family: "Noto Serif SC", "Songti SC", serif;
   font-size: 19px;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: var(--ql-ink);
+}
+
+/* 弹窗标题行右侧操作组：语言切换 + 关闭 */
+.auth-modal-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* 验证码弹窗内的语言切换：与关闭按钮等高（36px）的胶囊，
+   点击在中文 / English 间切换，题目与步骤文案随之刷新语言 */
+.lang-switch-btn.language-switch--captcha {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--ql-line);
+  border-radius: var(--r-full, 999px);
+  background: transparent;
+  color: var(--ql-forest, #1e4a40);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.lang-switch-btn.language-switch--captcha:hover {
+  border-color: var(--ql-forest, #1e4a40);
+  background: var(--ql-surface-2);
+}
+
+.lang-switch-btn.language-switch--captcha:focus-visible {
+  outline: 2px solid rgba(30, 74, 64, 0.55);
+  outline-offset: 2px;
 }
 
 .auth-modal-close {
@@ -953,6 +1279,7 @@
 .auth-modal-prompt {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 7px;
   margin-bottom: 11px;
 }
@@ -1006,7 +1333,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 挑战画布：题目 + 右侧换一张；点中的图标钉一个序号标记 */
+/* 挑战画布：点中的图标钉一个序号标记；换一张在题目行最右 */
 .auth-challenge-stage {
   display: flex;
   align-items: stretch;
@@ -1046,9 +1373,9 @@
 
 .auth-challenge-refresh {
   flex: none;
-  width: 38px;
-  height: auto;
-  min-height: 38px;
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border-radius: var(--r-md, 12px);
   border: 1px solid var(--ql-line);
@@ -1171,13 +1498,21 @@
 
   .auth-sheet {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     min-height: 100vh;
+    /* 窄屏上下堆叠：取消桌面端的高度封顶与内部滚动，整页自然滚动 */
+    max-height: none;
     border: 0;
     box-shadow: none;
   }
 
   .auth-cover {
     padding: 0;
+  }
+
+  /* 窄屏封面只剩一截：插画裁切后会压住标题/胶囊，改纯深绿渐变保可读 */
+  .auth-page .auth-cover {
+    background: linear-gradient(168deg, #1d4a40 0%, #153f37 55%, #0d2922 100%);
   }
 
   .auth-cover-inner {
@@ -1192,7 +1527,9 @@
 
   .auth-brand-tag,
   .auth-cover-sub,
-  .auth-cover-note {
+  .auth-cover-note,
+  .auth-cover-hero,
+  .auth-cover-eyebrow {
     display: none;
   }
 
@@ -1221,13 +1558,22 @@
 
   .auth-panel {
     align-items: flex-start;
+    overflow: visible;
     padding: 26px 22px 36px;
   }
 
   .auth-panel-inner {
     max-width: 420px;
+    height: auto;
     margin: 0 auto;
   }
+
+  /* 窄屏：中间区不再独立滚动、不钉按钮，整页自然滚动 */
+  .auth-panel-scroll {
+    overflow: visible;
+  }
+
+  /* 窄屏：中间区不再独立滚动，整页自然滚动（提交区自然跟随内容） */
 
   .auth-panel-title {
     font-size: 22px;

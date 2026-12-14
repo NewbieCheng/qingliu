@@ -2,6 +2,12 @@
    范围：客户列表 / 核对页版面 / 筛选浮层 / 案件节奏（原行 2264-2565）。全局收敛层见 redesign.css。 */
 /* —— 客户列表：工具头 + 可点行 —— */
 .clients-page{padding-top:0}
+.clients-list{padding-top:24px}
+/* 客户页占满内容区高度：统计+分页贴页面底部（内容短时不漂在列表后） */
+.page-wrap:has(>.clients-page){display:flex;flex-direction:column}
+.clients-page{flex:1;display:flex;flex-direction:column}
+.clients-list{flex:1;display:flex;flex-direction:column}
+.clients-list .clients-pager-bar{margin-top:auto}
 .clients-toolbar{
   flex-wrap:wrap;
   align-items:center;
@@ -22,13 +28,13 @@
   display:flex;
   align-items:center;
   gap:8px;
-  flex:0 1 auto;
+  flex:1 1 auto;
   margin-left:auto;
 }
 .clients-toolbar .toolbar-search{
   display:flex;
   min-width:min(220px,100%);
-  width:220px;
+  flex:1 1 auto;
 }
 .clients-toolbar .icon-btn{
   display:inline-grid;
@@ -37,7 +43,7 @@
   height:36px;
   padding:0;
   border:1px solid var(--ql-line);
-  border-radius:6px;
+  border-radius:var(--r-full,999px);
   background:#fff;
   color:var(--ql-muted);
 }
@@ -55,6 +61,26 @@
   color:var(--ql-forest);
   font-weight:600;
 }
+/* 客户列表：一客一卡（替代表格行） */
+.clients-cards{display:grid;gap:12px}
+.client-card{
+  display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;
+  background:var(--ql-surface);border:1px solid var(--ql-line);
+  border-radius:var(--r-lg,18px);padding:14px 18px;
+  box-shadow:var(--shadow-sm);cursor:pointer;
+}
+.client-card:hover{border-color:rgba(30,74,64,.38);box-shadow:var(--shadow-md)}
+.client-card:focus-visible{outline:2px solid rgba(30,74,64,.4);outline-offset:2px}
+.client-card-main{display:flex;align-items:center;gap:8px 16px;flex:1 1 240px;min-width:0;flex-wrap:wrap}
+.client-card .client-name{font-family:"Noto Serif SC","Songti SC",serif;font-size:16px}
+.client-updated{margin-left:auto;white-space:nowrap;font-size:12.5px}
+@media(max-width:680px){.client-card{padding:12px 14px}.client-updated{margin-left:0}}
+/* 卡片模式：网格小卡（非长条），删除钮固定卡片右上 */
+.clients-cards.is-grid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.clients-cards.is-grid .client-card{position:relative;flex-direction:column;align-items:flex-start;gap:8px;padding:16px 18px}
+.clients-cards.is-grid .client-card-main{flex:none;flex-direction:row;align-items:center;gap:8px 10px;padding-right:84px}
+.clients-cards.is-grid .client-updated{margin-left:0}
+.clients-cards.is-grid .btn-tip-wrap{position:absolute;top:12px;right:12px}
 .clients-row.is-clickable{cursor:pointer}
 .clients-row.is-clickable:hover{background:#f3f7f4}
 .clients-row.is-clickable:focus-visible{
@@ -187,12 +213,13 @@ html::-webkit-scrollbar-thumb:hover{background:#a9a49e;background-clip:content-b
   background:#fff;
   box-shadow:0 16px 36px -18px rgba(20,34,30,.45),0 2px 8px rgba(20,34,30,.06);
 }
-.range-pop .review-filter-range{display:grid;gap:10px}
+.range-pop .review-filter-range{display:grid;gap:10px;width:100%}
 .range-pop-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .range-pop-hint{
   margin:0;font-size:11px;line-height:1.5;color:var(--ql-muted,#7a8480);
 }
-.range-pop-actions{display:flex;justify-content:flex-end;gap:8px}
+.range-pop-actions{display:flex;justify-content:flex-end;gap:8px;width:100%}
+.range-pop-actions .btn{height:32px;min-height:32px}
 /* ═══ 案件页节奏（复原 2f8bf00 昨天口径） ═══
    左右空隙来自 `.case-page .card{padding:12px 14px}`，不要再清零。 */
 .page-wrap:has(.case-page){
@@ -280,25 +307,27 @@ html::-webkit-scrollbar-thumb:hover{background:#a9a49e;background-clip:content-b
   border-top:0;border-radius:0 0 2px 2px;
   background:#fff;box-shadow:0 12px 28px rgba(18,40,36,.16);
 }
-.review-filter-source-row{
-  display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;
-  padding:8px 8px 9px;border:1px solid rgba(30,74,64,.16);border-radius:2px;
-  background:#f3f7f4;
-}
-.review-filter-field.is-source-row{flex:1 1 200px;min-width:160px;margin:0}
-.review-filter-field.is-source-row>span{font-size:10px;font-weight:650;letter-spacing:.04em;color:var(--ql-forest,#1e4a40)}
-.review-filter-source-select{min-width:180px;width:min(240px,100%)}
+/* 第一行：搜索占宽 + 测算来源靠右固定宽；第二行：范围 + 状态 + 生效提示 */
+.review-filter-top-row{display:flex;align-items:flex-end;gap:12px}
+.review-filter-pop .review-filter-field.is-search{flex:1 1 auto;min-width:180px;max-width:none}
+.review-filter-pop .review-filter-field.is-source-field{flex:0 1 196px;margin:0}
+.review-filter-pop .review-filter-field.is-source-field .ql-select{width:100%}
+.review-filter-pop .review-filter-field.is-status-field{flex:0 1 150px;margin:0}
 .review-filter-source-hint{
-  margin:0;flex:1 1 160px;min-width:140px;font-size:11px;line-height:1.35;
-  padding-bottom:4px;
+  margin:0;flex:1 1 150px;min-width:150px;font-size:11px;line-height:1.35;
+  padding-bottom:3px;
 }
-.review-filter-pop .review-filter-row{padding:0}
+.review-filter-pop .review-filter-row{padding:0;gap:12px}
+/* 面板内控件统一高度与圆角：搜索 / 来源 / 状态 / 范围触发钮同为 36px */
+.review-filter-pop .review-filter-field .ql-search input{height:36px;min-height:36px}
+.review-filter-pop .ql-select-trigger{height:36px;min-height:36px;border-radius:var(--r-md,10px)}
+.review-filter-pop .review-range-trigger{height:36px;min-height:36px;border-radius:var(--r-md,10px)}
 .review-range-trigger{border-radius:2px}
 .range-pop{border-radius:2px;z-index:46}
 @media(max-width:720px){.review-filter-summary{max-width:none}
 .review-filter-toggle--chrome{width:100%;justify-content:flex-start}
 .review-filter-chrome{width:100%}
+.review-filter-top-row{flex-wrap:wrap}
 .review-filter-pop{
     left:0;right:0;transform:none;width:auto;min-width:0;max-width:none;
   }}
-

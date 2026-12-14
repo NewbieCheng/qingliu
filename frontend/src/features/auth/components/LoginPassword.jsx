@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { EyeIcon } from "@/shared/ui/icons.jsx";
+import { EyeIcon, LockIcon } from "@/shared/ui/icons.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { useI18n } from "@/shared/i18n/index.jsx";
 
@@ -8,7 +8,8 @@ export function LoginPassword({ value, onChange, defaultValue = "" }) {
   const [show, setShow] = useState(false);
   const controlled = value !== undefined;
   return (
-    <span className="auth-input-wrap">
+    <span className="auth-input-wrap auth-input-wrap--icon">
+      <LockIcon size={16} className="auth-field-icon" />
       <input
         name="password"
         type={show ? "text" : "password"}

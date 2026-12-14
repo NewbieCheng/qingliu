@@ -19,6 +19,7 @@ export function ChromeTitleProvider({ defaultTitle = "", children }) {
   const [override, setOverride] = useState(null);
   const accessoryHostRef = useRef(null);
   const centerHostRef = useRef(null);
+  const rightHostRef = useRef(null);
   const [, bump] = useState(0);
   const value = useMemo(
     () => ({
@@ -27,6 +28,7 @@ export function ChromeTitleProvider({ defaultTitle = "", children }) {
       clearTitle: () => setOverride(null),
       accessoryHostRef,
       centerHostRef,
+      rightHostRef,
       notifyAccessoryHost: () => bump((n) => n + 1),
     }),
     [defaultTitle, override],
@@ -81,6 +83,30 @@ export function ChromeAccessory({ children }) {
 
   if (!host) return null;
   return createPortal(children, host);
+}
+
+/** 把 children portal 到顶栏最右侧（个人信息页签等）。prepend 时插到右侧区最前（如筛选钮排在返回钮左侧）。 */
+export function ChromeRight({ children, prepend = false }) {
+  const { rightHostRef, notifyAccessoryHost } = useChromeTitle();
+  const [host, setHost] = useState(null);
+  const [wrap, setWrap] = useState(null);
+
+  useLayoutEffect(() => {
+    const node = rightHostRef.current;
+    setHost(node);
+    notifyAccessoryHost();
+    if (!prepend || !node) return undefined;
+    const el = document.createElement("span");
+    el.className = "chrome-right-prepend";
+    node.insertBefore(el, node.firstChild);
+    setWrap(el);
+    return () => {
+      el.remove();
+    };
+  }, [rightHostRef, notifyAccessoryHost, prepend]);
+
+  if (!host || (prepend && !wrap)) return null;
+  return createPortal(children, prepend ? wrap : host);
 }
 
 /** 把 children portal 到顶栏正中（核对筛选等）。 */

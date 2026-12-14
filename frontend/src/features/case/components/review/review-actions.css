@@ -84,3 +84,16 @@
   gap: 4px;
   white-space: nowrap;
 }
+/* 警示徽章（高频/大额需核实、AI 状态）与对手方同行对齐，不单独占行、不顶偏下一行 */
+.tx-party-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tx-party-line strong{margin-top:0;min-width:0}
+.tx-party-line>.tx-party-internal{align-self:center}
+.tx-party-alerts{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px}
+.tx-party-alerts .badge{padding:2px 8px}
+/* 双钮统一尺寸：同高 32px、图标同为 14px，不再一大一小 */
+.tx-row-actions .btn-compact{height:32px;min-height:32px}
+.tx-row-actions .icon-btn{width:32px;height:32px;min-width:32px;min-height:32px}
+.tx-row-actions svg{width:14px;height:14px}
+/* 核对表页脚：每页条数 + 分页同组靠右 */
+.review-table-foot-pager{display:flex;align-items:center;gap:14px}
+.review-table-foot-pager .pager{margin-top:0}

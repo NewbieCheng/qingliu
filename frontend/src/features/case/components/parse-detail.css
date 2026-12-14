@@ -1,16 +1,18 @@
 /* 解析详情：流水核对工作台 — 账本密度 + 森林色，原文一条带，AI 单独强调 */
 
-.pd-dialog {
-  max-width: 1080px;
-  width: min(1080px, 96vw);
+.modal.pd-dialog {
+  /* 居中占视口宽 80%（超宽屏封顶 1600px） */
+  width: 80vw;
+  max-width: 1600px;
+  max-height: 92vh;
   padding: 12px 24px 24px;
 }
 /* 打开原件：弹窗定高铺满，左右列 stretch 同高；各栏内部自滚，不做高度拖拽 */
-.pd-dialog:has(.pd-body.is-peeking) {
-  max-width: min(1280px, 96vw);
-  width: min(1280px, 96vw);
-  height: min(90vh, 920px);
-  max-height: 90vh;
+.modal.pd-dialog:has(.pd-body.is-peeking) {
+  width: 80vw;
+  max-width: 1600px;
+  height: min(92vh, 1000px);
+  max-height: 92vh;
   /* 右侧贴边交给 dock；去掉负 margin，避免「收起」被弹窗 overflow 裁切 */
   padding: 12px 0 12px 24px;
   overflow: hidden;
@@ -98,6 +100,18 @@
   flex: 1 1 auto;
   min-height: 0;
   height: 100%;
+}
+/* 左右栏头同高 48px：左边操作条与右边原件头底边对齐成一条线 */
+.pd-body.is-peeking .pd-chrome {
+  height: 48px;
+  min-height: 48px;
+  padding-bottom: 0;
+}
+.pd-body.is-peeking .dock-pane-inline > .dock-head {
+  flex-basis: 48px;
+  height: 48px;
+  min-height: 48px;
+  max-height: 48px;
 }
 .pd-body.is-peeking .pd-pane {
   flex: 1 1 auto;
@@ -635,7 +649,7 @@
 }
 
 @media (max-width: 860px) {
-  .pd-dialog:has(.pd-body.is-peeking) {
+  .modal.pd-dialog:has(.pd-body.is-peeking) {
     height: auto;
     max-height: 92vh;
     padding: 12px 16px 12px;

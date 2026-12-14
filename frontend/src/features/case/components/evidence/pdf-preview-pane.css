@@ -68,23 +68,21 @@
   white-space: nowrap;
 }
 
-/* 缩放控件：塞进 34px 头栏 */
+/* 缩放控件：三个钮独立圆形边框、拉开间距，不连体 */
 .pdf-zoom {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 6px;
   margin-right: 2px;
 }
-.pdf-zoom .btn-outline.btn-compact {
-  min-width: 22px;
-  padding: 2px 5px;
-}
 .pdf-zoom-value {
-  min-width: 40px;
-  padding: 2px 4px;
-  border: 1px solid transparent;
-  border-radius: 2px;
-  background: transparent;
+  min-width: 48px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ql-line, #d8dfd2);
+  border-radius: 999px;
+  background: #fff;
   font-size: 11px;
   line-height: 1.2;
   color: var(--ql-muted, #68746d);
@@ -92,6 +90,16 @@
   cursor: pointer;
 }
 .pdf-zoom-value:hover { background: #f2f1ef; }
+
+/* 工具栏按钮统一 32px 高（缩放/翻页/收起同高），防挤压遮挡 */
+.dock-head .dock-actions .btn {
+  height: 32px;
+  min-height: 32px;
+}
+.dock-head .dock-actions .btn-circle {
+  width: 32px;
+  min-width: 32px;
+}
 
 /* 表格行被选中时给个淡底，与原件高亮呼应 */
 .pd-row.is-peeking > .pd-row-head {

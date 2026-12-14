@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LoginForm, RegisterForm } from "@/features/auth/index.js";
+import { AuthBrandPanel, LoginForm, RegisterForm } from "@/features/auth/index.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { LanguageSwitch } from "@/shared/ui/LanguageSwitch.jsx";
 
@@ -20,33 +20,7 @@ export function LoginPage() {
   return (
     <main className="auth-page auth-login">
       <div className="auth-sheet">
-        <div className="auth-cover">
-          <span className="auth-cover-rule" aria-hidden="true" />
-          <span className="auth-cover-grid" aria-hidden="true" />
-
-          <div className="auth-cover-inner">
-            <header className="auth-brand">
-              <img
-                src="/qingliu-icon.svg"
-                alt=""
-                aria-hidden="true"
-                className="auth-brand-mark"
-              />
-              <span className="auth-brand-name">{t("app.name")}</span>
-              <span className="auth-brand-tag">{t("auth.cover_tag")}</span>
-            </header>
-
-            <div className="auth-cover-copy">
-              <h1 className="auth-cover-headline">{t("auth.cover_headline")}</h1>
-              <p className="auth-cover-sub">{t("auth.cover_desc")}</p>
-            </div>
-
-            <footer className="auth-cover-foot">
-              <span className="auth-cover-badge">{t("auth.cover_badge")}</span>
-              <span className="auth-cover-note">{t("auth.cover_internal")}</span>
-            </footer>
-          </div>
-        </div>
+        <AuthBrandPanel />
 
         <section className="auth-panel">
           <div className="auth-panel-inner">
@@ -71,7 +45,9 @@ export function LoginPage() {
             )}
 
             <p className="auth-panel-foot">
-              {t("auth.footer")}
+              <a className="auth-panel-foot-link" href="https://bujiaban.top/" target="_blank" rel="noreferrer">
+                Powered by bujiaban.top
+              </a>
             </p>
           </div>
         </section>

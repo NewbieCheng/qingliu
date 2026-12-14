@@ -209,9 +209,26 @@ export function TransactionTable({ data, selected, onSelectedChange, onChanged, 
               </td>
               <td>
                 {row.date}
-                <strong className="block">
+                <span className="tx-party-line">
                   <CounterpartyCell row={row} />
-                </strong>
+                  {row.alerts?.length || aiStatusLabel(row) ? (
+                    <span className="tx-party-alerts">
+                      {row.alerts?.map((alert) => (
+                        <StatusBadge tone="amber" key={alert}>
+                          {alert}
+                        </StatusBadge>
+                      ))}
+                      {aiStatusLabel(row) ? (
+                        <StatusBadge
+                          tone={row.ai_status === "adopted" ? "default" : "amber"}
+                          key="ai"
+                        >
+                          {aiStatusLabel(row)}
+                        </StatusBadge>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </span>
               </td>
               <td className="number">{formatCents(row.income)}</td>
               <td className="number">{formatCents(row.expense)}</td>
@@ -220,19 +237,6 @@ export function TransactionTable({ data, selected, onSelectedChange, onChanged, 
                 <small className="block">
                   {row.reason} · {row.rule_id}
                 </small>
-                {row.alerts?.map((alert) => (
-                  <StatusBadge tone="amber" key={alert}>
-                    {alert}
-                  </StatusBadge>
-                ))}
-                {aiStatusLabel(row) ? (
-                  <StatusBadge
-                    tone={row.ai_status === "adopted" ? "default" : "amber"}
-                    key="ai"
-                  >
-                    {aiStatusLabel(row)}
-                  </StatusBadge>
-                ) : null}
               </td>
               <td>
                 <StatusBadge

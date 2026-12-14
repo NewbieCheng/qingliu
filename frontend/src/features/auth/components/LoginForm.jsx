@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Form } from "@/shared/ui/Form.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
-import { ArrowRightIcon } from "@/shared/ui/icons.jsx";
+import { ArrowRightIcon, HashIcon, MailIcon, UserIcon } from "@/shared/ui/icons.jsx";
 import { api } from "@/shared/api/client.js";
 import { toast } from "@/shared/ui/toast-api.js";
 import { useAuth } from "../context.js";
@@ -55,7 +55,6 @@ export function LoginForm({ onRegister }) {
   const [password, setPassword] = useState(defaultDev.password || "");
   const [devPreset, setDevPreset] = useState(DEV_PRESETS[0]?.id || "");
   const [agreed, setAgreed] = useState(true);
-  const [submitError, setSubmitError] = useState("");
   const [forgotOpen, setForgotOpen] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -143,7 +142,6 @@ export function LoginForm({ onRegister }) {
 
   function switchMode(next) {
     setMode(next);
-    setSubmitError("");
     setCaptcha({ id: "", code: "" });
   }
 
@@ -168,7 +166,6 @@ export function LoginForm({ onRegister }) {
     setEmail(preset.email);
     setPassword(preset.password);
     setMode("password");
-    setSubmitError("");
     setCaptcha({ id: "", code: "" });
   }
 
@@ -177,6 +174,7 @@ export function LoginForm({ onRegister }) {
       {DEV_PRESETS.length > 0 && (
         <div className="auth-dev-presets" role="group" aria-label={t("auth.dev_preset_group")}>
           <span className="auth-dev-presets__hint">{t("auth.dev_preset")}</span>
+          <span className="auth-dev-presets-track">
           {DEV_PRESETS.map((preset) => (
             <Button
               key={preset.id}
@@ -190,6 +188,7 @@ export function LoginForm({ onRegister }) {
               {preset.label}
             </Button>
           ))}
+          </span>
         </div>
       )}
       <div
@@ -209,6 +208,7 @@ export function LoginForm({ onRegister }) {
           className={`auth-tab ${mode === "password" ? "is-active" : ""}`}
           onClick={() => switchMode("password")}
         >
+          <UserIcon size={15} />
           {t("auth.login_password_tab")}
         </button>
         <button
@@ -222,6 +222,7 @@ export function LoginForm({ onRegister }) {
           className={`auth-tab ${mode === "email" ? "is-active" : ""}`}
           onClick={() => switchMode("email")}
         >
+          <MailIcon size={15} />
           {t("auth.login_email_tab")}
         </button>
       </div>
@@ -230,8 +231,10 @@ export function LoginForm({ onRegister }) {
         role="tabpanel"
         id="auth-login-panel"
         aria-labelledby={mode === "password" ? "auth-login-tab-password" : "auth-login-tab-email"}
+        className="auth-panel-scroll"
       >
       <Form
+        id="login-form"
         className="auth-form"
         success={t("auth.login_success")}
         onSave={async (form) => {
@@ -262,32 +265,27 @@ export function LoginForm({ onRegister }) {
               });
             }
           } catch (error) {
-            // 用户关掉人机验证：不是失败，清掉错误条，也不要因为 message 含 captcha 再弹一次。
+            // 用户关掉人机验证：不是失败，不弹提示（silent 交给 Form 抑制），也不要再重试验证码。
             if (error === CANCELLED || error?.message === "captcha_cancelled") {
-              setSubmitError("");
               error.silent = true;
               throw error;
             }
             if (mode === "password") setCaptcha({ id: "", code: "" });
             const message = error?.message || t("auth.login_failed");
-            setSubmitError(message);
-            error.silent = true;
-            // 上游要求/拒绝图形验证码时，不能只甩一句文字让用户干瞪眼：
-            // 自动重新拉起验证码，用户点完就能接着登。
-            // （之前这里只显示错误，用户看到"需要验证码"却找不到入口。）
+            // 登录失败统一走顶部居中横幅（Form 的错误 toast），表单内不再重复红框。
+            // 上游要求/拒绝图形验证码时自动重新拉起验证码：通过后横幅提示可直接重试，
+            // 并抑制原始错误避免叠报。
             if (mode === "password" && /验证码|captcha/i.test(message) && !error.captchaRetried) {
               error.captchaRetried = true;
               const solved = await askCaptcha("login");
               if (solved && solved !== CANCELLED) {
                 setCaptcha(solved);
-                setSubmitError(t("auth.captcha_ready_retry"));
-              } else if (solved === CANCELLED || !solved) {
-                setSubmitError("");
+                toast(t("auth.captcha_ready_retry"));
+                error.silent = true;
               }
             }
             throw error;
           }
-          setSubmitError("");
           rememberUsername(account, true);
           navigate("/");
         }}
@@ -296,15 +294,18 @@ export function LoginForm({ onRegister }) {
           <>
             <label className="auth-field">
               <span className="auth-label">{t("auth.email_or_phone")}</span>
-              <input
-                name="username"
-                autoComplete="username"
-                required
-                maxLength="120"
-                placeholder={t("auth.account_placeholder")}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
+              <span className="auth-input-wrap auth-input-wrap--icon">
+                <MailIcon size={16} className="auth-field-icon" />
+                <input
+                  name="username"
+                  autoComplete="username"
+                  required
+                  maxLength="120"
+                  placeholder={t("auth.account_placeholder")}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </span>
             </label>
 
             <label className="auth-field">
@@ -319,29 +320,35 @@ export function LoginForm({ onRegister }) {
           <>
             <label className="auth-field">
               <span className="auth-label">{t("auth.email")}</span>
-              <input
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                maxLength="120"
-                placeholder="name@example.com"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
+              <span className="auth-input-wrap auth-input-wrap--icon">
+                <MailIcon size={16} className="auth-field-icon" />
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength="120"
+                  placeholder="name@example.com"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </span>
             </label>
 
             <label className="auth-field">
               <span className="auth-label">{t("auth.email_code")}</span>
               <div className="auth-code-row">
-                <input
-                  name="code"
-                  required
-                  maxLength="8"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder={t("auth.code_placeholder")}
-                />
+                <span className="auth-input-wrap auth-input-wrap--icon auth-code-input">
+                  <HashIcon size={16} className="auth-field-icon" />
+                  <input
+                    name="code"
+                    required
+                    maxLength="8"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    placeholder={t("auth.code_placeholder")}
+                  />
+                </span>
                 <Button
                   type="button"
                   variant="outline"
@@ -370,18 +377,13 @@ export function LoginForm({ onRegister }) {
           <span>{t("auth.consent")}</span>
         </label>
 
-        {submitError ? (
-          <p className="auth-error" role="alert">
-            {submitError}
-          </p>
-        ) : null}
-
-        <Button type="submit" size="lg" className="auth-submit" disabled={!agreed}>
-          {t("auth.login_button")}
-          <ArrowRightIcon size={17} />
-        </Button>
       </Form>
       </div>
+
+      <Button type="submit" form="login-form" size="lg" className="auth-submit" disabled={!agreed}>
+        {t("auth.login_button")}
+        <ArrowRightIcon size={17} />
+      </Button>
 
       <div className="auth-links">
         <span>

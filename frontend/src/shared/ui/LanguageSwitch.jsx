@@ -1,28 +1,62 @@
 import React from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { CheckIcon, ChevronDownIcon, GlobeIcon } from "@/shared/ui/icons.jsx";
 
 /**
- * 语言切换按钮组件：zh-CN <-> en-US 切换
+ * 语言切换下拉：当前语言打勾可选（中文 / English）；
+ * 暂未开放的语言置灰展示并标「暂未开放」，后续接入时去掉 disabled 即可。
  */
+const OPTIONS = [
+  { value: "zh-CN", labelKey: "topbar.lang.zh" },
+  { value: "en-US", labelKey: "topbar.lang.en" },
+  { value: "ja-JP", labelKey: "topbar.lang.ja", disabled: true },
+  { value: "ko-KR", labelKey: "topbar.lang.ko", disabled: true },
+];
+
 export function LanguageSwitch({ className = "" }) {
   const { locale, setLocale, t } = useI18n();
-
-  const isEn = locale === "en-US";
-
-  function toggle() {
-    setLocale(isEn ? "zh-CN" : "en-US");
-  }
-
+  const currentLabel = locale === "en-US" ? t("topbar.lang.en") : t("topbar.lang.zh");
   const framed = Boolean(className);
+
   return (
-    <button
-      type="button"
-      className={`${framed ? "" : "ghost "}lang-switch-btn ${className}`.trim()}
-      onClick={toggle}
-      title={`${t("topbar.lang")}: ${isEn ? t("topbar.lang.zh") : t("topbar.lang.en")}`}
-      aria-label={`${t("topbar.lang")}: ${isEn ? t("topbar.lang.zh") : t("topbar.lang.en")}`}
-    >
-      <span>{isEn ? t("topbar.lang.zh") : t("topbar.lang.en")}</span>
-    </button>
+    <DropdownMenu.Root>
+      <DropdownMenu.Trigger asChild>
+        <button
+          type="button"
+          className={`${framed ? "" : "ghost "}lang-switch-btn ${className}`.trim()}
+          title={t("topbar.lang")}
+          aria-label={t("topbar.lang")}
+        >
+          <GlobeIcon size={14} />
+          <span>{currentLabel}</span>
+          <ChevronDownIcon size={12} />
+        </button>
+      </DropdownMenu.Trigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.Content className="language-menu" sideOffset={6} align="end">
+          {OPTIONS.map((option) => {
+            const selected = locale === option.value;
+            return (
+              <DropdownMenu.Item
+                key={option.value}
+                className="language-menu-item"
+                disabled={option.disabled}
+                onSelect={() => {
+                  if (!option.disabled) setLocale(option.value);
+                }}
+              >
+                <span>{t(option.labelKey)}</span>
+                {option.disabled ? (
+                  <span className="language-menu-soon">{t("topbar.lang.coming_soon")}</span>
+                ) : selected ? (
+                  <CheckIcon size={14} className="language-menu-check" />
+                ) : null}
+              </DropdownMenu.Item>
+            );
+          })}
+        </DropdownMenu.Content>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Root>
   );
 }

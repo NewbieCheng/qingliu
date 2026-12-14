@@ -10,7 +10,7 @@ function jobsSomeLive(jobs) {
   );
 }
 
-export function useCaseData(cid, { range, view, query, page }) {
+export function useCaseData(cid, { range, view, query, page, pageSize }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState([]);
@@ -30,6 +30,7 @@ export function useCaseData(cid, { range, view, query, page }) {
           view,
           query,
           page,
+          pageSize,
           signal: controller.signal,
           force,
         });
@@ -44,7 +45,7 @@ export function useCaseData(cid, { range, view, query, page }) {
         return null;
       }
     },
-    [cid, range, view, query, page],
+    [cid, range, view, query, page, pageSize],
   );
 
   useEffect(() => {

@@ -2,7 +2,7 @@ import React, { useState } from "react";
 
 /**
  * 横向分段单选。带 name 时可直接进 FormData；受控时传 value + onChange。
- * options: [{ value, label, hint? }]
+ * options: [{ value, label, hint?, disabled? }]
  */
 export function SegmentedControl({
   name,
@@ -32,7 +32,7 @@ export function SegmentedControl({
         return (
           <label
             key={option.value}
-            className={`ql-segment-item${active ? " is-active" : ""}`}
+            className={`ql-segment-item${active ? " is-active" : ""}${option.disabled ? " is-disabled" : ""}`}
             title={option.hint || undefined}
           >
             <input
@@ -41,6 +41,7 @@ export function SegmentedControl({
               name={name}
               value={option.value}
               checked={active}
+              disabled={option.disabled}
               onChange={() => {
                 if (!controlled) setInternal(option.value);
                 onChange?.(option.value);

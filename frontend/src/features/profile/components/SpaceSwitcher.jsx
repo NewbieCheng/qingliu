@@ -1,7 +1,15 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { toast } from "@/shared/ui/toast-api.js";
-import { Modal } from "@/shared/ui/Modal.jsx";
-import { BuildingIcon, CheckIcon, ChevronDownIcon, UserIcon } from "@/shared/ui/icons.jsx";
+import {
+  BuildingIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  LockIcon,
+  LogOutIcon,
+  UserIcon,
+  WalletIcon,
+} from "@/shared/ui/icons.jsx";
+import { navigate } from "@/shared/router/index.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { invalidateAll, invalidateBalance, queryBalance, querySpaces } from "@/app/queries/index.js";
 import {
@@ -53,15 +61,17 @@ function formatPoints(value) {
 }
 
 /**
- * 侧栏底部空间入口。
+ * 侧栏底部空间入口（下拉菜单，向上展开）：
  * - 展开：头像 + 姓名 + 当前空间名 + 可用积分（种类进弹层/悬停，触发器不重复徽标）
  * - 收栏：只留圆形缩写，避免挤出栏宽遮挡主区；悬停看空间名与积分明细
- * - 点开一律走居中二级弹层（避免收栏时菜单被挤坏）
+ * - 点开为锚定菜单：账号头 + 空间选项（当前打勾）+ 修改密码/去充值/退出登录
  */
-export function SpaceSwitcher({ user, collapsed = false }) {
+export function SpaceSwitcher({ user, collapsed = false, onPassword = null }) {
   const { t } = useI18n();
   const listId = useId();
   const hoverTimer = useRef(null);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
   const [open, setOpen] = useState(false);
   const [logoutOpen, setLogoutOpen] = useState(false);
   const [hoverDetail, setHoverDetail] = useState(false);
@@ -119,6 +129,25 @@ export function SpaceSwitcher({ user, collapsed = false }) {
     if (!open) return undefined;
     void loadSpaces();
   }, [open, loadSpaces]);
+
+  // 菜单在区外点击 / Escape 时关闭，焦点还给触发器
+  useEffect(() => {
+    if (!open) return undefined;
+    function onPointerDown(event) {
+      if (rootRef.current && !rootRef.current.contains(event.target)) setOpen(false);
+    }
+    function onKeyDown(event) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
 
   const current =
     items.find((item) => item.current) ||
@@ -184,6 +213,7 @@ export function SpaceSwitcher({ user, collapsed = false }) {
 
   return (
     <div
+      ref={rootRef}
       className={`rail-space${collapsed ? " is-compact" : ""}${open ? " is-open" : ""}${
         showDetail ? " is-detail" : ""
       }`}
@@ -193,9 +223,10 @@ export function SpaceSwitcher({ user, collapsed = false }) {
       onBlur={closeDetailSoon}
     >
       <button
+        ref={triggerRef}
         type="button"
         className="rail-space-trigger"
-        aria-haspopup="dialog"
+        aria-haspopup="menu"
         aria-expanded={open}
         aria-describedby={showDetail ? `${listId}-points` : undefined}
         aria-label={t("space.open_switcher", { title: currentTitle })}
@@ -206,7 +237,7 @@ export function SpaceSwitcher({ user, collapsed = false }) {
         }
         onClick={() => {
           setHoverDetail(false);
-          setOpen(true);
+          setOpen((value) => !value);
         }}
       >
         <span className="rail-avatar" aria-hidden="true">
@@ -272,24 +303,17 @@ export function SpaceSwitcher({ user, collapsed = false }) {
       ) : null}
 
       {open ? (
-        <Modal
-          title={t("space.switch_title")}
-          className="modal--sm space-switch-sheet"
-          onClose={() => setOpen(false)}
-        >
-          <p className="space-switch-account">{accountLine}</p>
-          <p className="muted space-switch-hint">
-            {t("space.current", {
-              kind: t(SPACE_KIND[currentKind]?.short || "space.generic"),
-              title: currentTitle,
-            })}
-          </p>
-          <ul
-            className="space-switch-list"
-            role="listbox"
-            id={listId}
-            aria-label={t("space.available")}
-          >
+        <div className="rail-space-menu" role="menu" aria-label={t("space.switch_title")}>
+          <div className="rail-space-menu-account">
+            <span className="rail-space-menu-email">{accountLine}</span>
+            <span className="rail-space-menu-current">
+              {t("space.current", {
+                kind: t(SPACE_KIND[currentKind]?.short || "space.generic"),
+                title: currentTitle,
+              })}
+            </span>
+          </div>
+          <div className="rail-space-menu-group" role="group" aria-label={t("space.available")}>
             {items.map((item) => {
               const key = `${item.kind}:${item.id}`;
               const selected = Boolean(item.current);
@@ -298,12 +322,12 @@ export function SpaceSwitcher({ user, collapsed = false }) {
               const switching = busy === `switch:${key}`;
               const enabling = busy === `enable:${key}`;
               return (
-                <li key={key}>
                   <button
+                    key={key}
                     type="button"
-                    role="option"
-                    aria-selected={selected}
-                    className={`space-switch-option${selected ? " is-current" : ""}${
+                    role="menuitemradio"
+                    aria-checked={selected}
+                    className={`rail-space-menu-item rail-space-menu-option${selected ? " is-current" : ""}${
                       locked || removed ? " is-muted" : ""
                     }`}
                     disabled={selected || removed || Boolean(busy)}
@@ -315,14 +339,14 @@ export function SpaceSwitcher({ user, collapsed = false }) {
                       void onSwitch(item);
                     }}
                   >
-                    <span className="space-switch-option-icon" aria-hidden="true">
+                    <span className="rail-space-menu-option-icon" aria-hidden="true">
                       <SpaceGlyph kind={item.kind} />
                     </span>
-                    <span className="space-switch-option-copy">
+                    <span className="rail-space-menu-option-copy">
                       <strong>{spaceTitle(item, t)}</strong>
                       <span>{spaceDetail(item, t)}</span>
                     </span>
-                    <span className="space-switch-option-meta">
+                    <span className="rail-space-menu-option-meta">
                       {selected ? (
                         <CheckIcon size={14} />
                       ) : removed ? (
@@ -336,30 +360,55 @@ export function SpaceSwitcher({ user, collapsed = false }) {
                       )}
                     </span>
                   </button>
-                </li>
               );
             })}
-          </ul>
-          {!loaded ? <p className="muted space-switch-warn">{t("space.loading")}</p> : null}
+          </div>
+          {!loaded ? <p className="rail-space-menu-warn">{t("space.loading")}</p> : null}
           {loaded && items.length === 0 ? (
-            <p className="muted space-switch-warn">{warn || t("space.no_other")}</p>
+            <p className="rail-space-menu-warn">{warn || t("space.no_other")}</p>
           ) : null}
           {loaded && items.length > 0 && warn ? (
-            <p className="muted space-switch-warn">{warn}</p>
+            <p className="rail-space-menu-warn">{warn}</p>
           ) : null}
-          <div className="space-switch-footer">
-            <button
-              type="button"
-              className="space-switch-logout"
-              onClick={() => {
-                setOpen(false);
-                setLogoutOpen(true);
-              }}
-            >
-              {t("auth.sign_out")}
-            </button>
-          </div>
-        </Modal>
+          <div className="rail-space-menu-sep" role="separator" />
+          <button
+            type="button"
+            className="rail-space-menu-item"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              onPassword?.();
+            }}
+          >
+            <LockIcon size={15} />
+            {t("profile.change_password")}
+          </button>
+          <button
+            type="button"
+            className="rail-space-menu-item"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              navigate("/recharge");
+            }}
+          >
+            <WalletIcon size={15} />
+            {t("profile.top_up")}
+          </button>
+          <div className="rail-space-menu-sep" role="separator" />
+          <button
+            type="button"
+            className="rail-space-menu-item is-danger"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false);
+              setLogoutOpen(true);
+            }}
+          >
+            <LogOutIcon size={15} />
+            {t("auth.sign_out")}
+          </button>
+        </div>
       ) : null}
       {logoutOpen ? (
         <LogoutConfirmDialog

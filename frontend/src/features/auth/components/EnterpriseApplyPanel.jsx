@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useI18n } from "@/shared/i18n/index.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
+import { CopyIcon } from "@/shared/ui/icons.jsx";
 
 // 企业注册：与「今天不加班」工作台同一套线下开通流程。
 // 企业账号由客服在工作台后台创建，这里只收集申请信息：
@@ -85,11 +86,12 @@ export function EnterpriseApplyPanel() {
 
   return (
     <>
-      <p className="auth-enterprise-intro">
-        {t("enterprise.intro")}
-      </p>
+      <div className="auth-panel-scroll">
+        <p className="auth-enterprise-intro">
+          {t("enterprise.intro")}
+        </p>
 
-      <div className="auth-form auth-enterprise-fields">
+        <div className="auth-form auth-enterprise-fields">
         <label className="auth-field">
           <span className="auth-label">{t("enterprise.company")} *</span>
           <input
@@ -158,6 +160,7 @@ export function EnterpriseApplyPanel() {
             placeholder={t("enterprise.remark_placeholder")}
           />
         </label>
+        </div>
       </div>
 
       <div className="auth-enterprise-actions">
@@ -165,6 +168,7 @@ export function EnterpriseApplyPanel() {
           {t("enterprise.submit")}
         </Button>
         <Button type="button" variant="ghost" size="lg" className="auth-ghost auth-enterprise-copy" onClick={onCopyInfo}>
+          <CopyIcon size={15} />
           {t("enterprise.copy")}
         </Button>
       </div>
@@ -232,6 +236,7 @@ export function EnterpriseApplyPanel() {
                   if (validated) void copyText(buildCopyText(validated), t("enterprise.info_copied"));
                 }}
               >
+                <CopyIcon size={15} />
                 {t("enterprise.copy")}
               </Button>
               <Button

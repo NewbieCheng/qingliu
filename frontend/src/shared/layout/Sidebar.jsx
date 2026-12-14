@@ -30,7 +30,7 @@ function NavItem({ item, pathname, collapsed, locked = false, label, t }) {
       aria-label={collapsed ? label : undefined}
       aria-current={active ? "page" : undefined}
       aria-disabled="true"
-      onClick={() => toast(t(TEAM_NAV_LOCKED), "error")}
+      onClick={() => toast(t(TEAM_NAV_LOCKED), "warning")}
     >
       <NavIcon kind={item.icon} />
       <span className="rail-link-text">{label}</span>

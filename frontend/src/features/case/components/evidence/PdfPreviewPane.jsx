@@ -3,6 +3,12 @@ import { useI18n } from "@/shared/i18n/index.jsx";
 import { ScrollRegion } from "@/shared/ui/ScrollRegion.jsx";
 import { SplitDock } from "@/shared/ui/SplitDock.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  MinusIcon,
+  PlusIcon,
+} from "@/shared/ui/icons.jsx";
 import { originalPageURL } from "../../api.js";
 import { loadPageURL } from "@/shared/cache/pageCache.js";
 import "./pdf-preview-pane.css";
@@ -84,12 +90,14 @@ function Viewer({ cid, doc, row, totalPages, onClose, variant }) {
       <div className="pdf-zoom" role="group" aria-label={t("pdf.zoom_aria")}>
         <Button
           variant="outline"
-          size="sm"
+          size="icon"
+          className="btn-circle"
           disabled={zoom <= 0.5}
           title={t("pdf.zoom_out")}
+          aria-label={t("pdf.zoom_out")}
           onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
         >
-          −
+          <MinusIcon size={15} />
         </Button>
         <button
           type="button"
@@ -101,30 +109,38 @@ function Viewer({ cid, doc, row, totalPages, onClose, variant }) {
         </button>
         <Button
           variant="outline"
-          size="sm"
+          size="icon"
+          className="btn-circle"
           disabled={zoom >= 4}
           title={t("pdf.zoom_in")}
+          aria-label={t("pdf.zoom_in")}
           onClick={() => setZoom((z) => Math.min(4, Math.round((z + 0.25) * 100) / 100))}
         >
-          +
+          <PlusIcon size={15} />
         </Button>
       </div>
       <Button
         variant="outline"
-        size="sm"
+        size="icon"
+        className="btn-circle"
         disabled={page <= 1}
+        title={t("pdf.prev")}
+        aria-label={t("pdf.prev")}
         onClick={() => setPage((p) => Math.max(1, p - 1))}
       >
-        {t("pdf.prev")}
+        <ChevronLeftIcon size={15} />
       </Button>
       <span className="pdf-pane-page">{page} / {total}</span>
       <Button
         variant="outline"
-        size="sm"
+        size="icon"
+        className="btn-circle"
         disabled={page >= total}
+        title={t("pdf.next")}
+        aria-label={t("pdf.next")}
         onClick={() => setPage((p) => Math.min(total, p + 1))}
       >
-        {t("pdf.next")}
+        <ChevronRightIcon size={15} />
       </Button>
     </>
   );

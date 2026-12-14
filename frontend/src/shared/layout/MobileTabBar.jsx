@@ -113,7 +113,7 @@ export function MobileTabBar({ user, pathname, onPassword, onLogout, spaceSwitch
                   type="button"
                   className="mobile-me-link is-locked"
                   aria-disabled="true"
-                  onClick={() => toast(t("nav.team_locked"), "error")}
+                  onClick={() => toast(t("nav.team_locked"), "warning")}
                 >
                   <NavIcon kind="admin" size={18} />
                   <span>{t("nav.admin")}</span>

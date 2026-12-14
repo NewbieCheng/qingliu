@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { XIcon } from "@/shared/ui/icons.jsx";
 import "./split-dock.css";
 
 // 右侧停靠栏 + 可拖拽分隔条。
@@ -14,7 +15,8 @@ import "./split-dock.css";
 
 const MIN_W = 360;
 const STORE_KEY = "ql.dock.width";
-const DEFAULT_W = 620;
+// 默认占视口宽 35%（用户拖拽后以存档宽度为准，双击分隔条回到这个默认）。
+const DEFAULT_W_RATIO = 0.35;
 
 function clampWidth(w, max) {
   return Math.min(Math.max(w, MIN_W), Math.max(MIN_W, max));
@@ -27,7 +29,13 @@ function readStoredWidth() {
   } catch {
     /* 隐私模式下读不到就用默认值 */
   }
-  return DEFAULT_W;
+  return null;
+}
+
+function initialFixedWidth() {
+  const avail = typeof window !== "undefined" && window.innerWidth ? window.innerWidth : 1280;
+  const stored = readStoredWidth();
+  return clampWidth(stored ?? Math.round(avail * DEFAULT_W_RATIO), Math.round(avail * 0.66));
 }
 
 export function SplitDock({
@@ -41,7 +49,7 @@ export function SplitDock({
   // inline 形态的可用宽度由父容器决定（弹窗内是弹窗宽度），
   // 用固定 px 会在窄容器里把翻页按钮挤出边界，所以这里记比例。
   const [width, setWidth] = useState(() =>
-    variant === "fixed" ? readStoredWidth() : 0,
+    variant === "fixed" ? initialFixedWidth() : 0,
   );
   const dragging = useRef(false);
   const paneRef = useRef(null);
@@ -131,7 +139,7 @@ export function SplitDock({
   // 双击分隔条回到默认宽度，比反复拖拽省事。
   function resetWidth() {
     const avail = availWidth();
-    const next = variant === "inline" ? Math.round(avail * 0.46) : DEFAULT_W;
+    const next = variant === "inline" ? Math.round(avail * 0.46) : Math.round(avail * DEFAULT_W_RATIO);
     setWidth(clampWidth(next, maxWidth()));
   }
 
@@ -163,8 +171,14 @@ export function SplitDock({
         <strong className="dock-title">{title}</strong>
         <div className="dock-actions">
           {toolbar}
-          <button type="button" className="btn-outline btn-compact" onClick={onClose}>
-            收起
+          <button
+            type="button"
+            className="btn-outline btn-compact dock-close-btn"
+            title="收起"
+            aria-label="收起"
+            onClick={onClose}
+          >
+            <XIcon size={15} />
           </button>
         </div>
       </header>

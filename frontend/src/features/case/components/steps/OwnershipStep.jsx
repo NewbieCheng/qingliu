@@ -196,12 +196,6 @@ export function OwnershipStep({ data, onSave, onNext }) {
                 </div>
               </div>
             </div>
-            <p
-              className="muted ownership-page-desc"
-              title={t("ownership.section_hint")}
-            >
-              {t("ownership.desc")}
-            </p>
           </header>
 
           <div className="ownership-section">
@@ -210,7 +204,10 @@ export function OwnershipStep({ data, onSave, onNext }) {
                 <thead>
                   <tr>
                     <th>{t("ownership.col_doc")}</th>
-                    <th>{t("ownership.col_holder")}</th>
+                    <th>
+                      {t("ownership.col_holder")}
+                      <span className="ownership-col-note" title={t("ownership.section_hint")}>({t("ownership.desc")})</span>
+                    </th>
                     <th>{t("ownership.col_relation")}</th>
                     <th>{t("ownership.col_include")}</th>
                   </tr>

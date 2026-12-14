@@ -3,6 +3,7 @@ import { Form } from "@/shared/ui/Form.jsx";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
 import { UploadDropzone } from "@/shared/ui/UploadDropzone.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
+import { FolderOpenIcon } from "@/shared/ui/icons.jsx";
 import { toast } from "@/shared/ui/toast-api.js";
 import { SOURCES } from "@/shared/lib/constants.js";
 import { ParseRecordsPanel } from "../ParseRecordsPanel.jsx";
@@ -40,6 +41,10 @@ export function UploadStep({ data, onUpload, onCommitParsed, onReparsed, onNext 
             } else if (result.parsedCount > 0) {
               toast(t("upload.parse_complete"));
             }
+            // 上传/识别成功直接进入下一步（不再单独设「下一步」按钮）
+            if (result.parsedCount + result.boostedCount > 0) {
+              onNext();
+            }
           } catch (requestError) {
             toast(requestError.message || t("upload.parse_failed"), "error");
             throw requestError;
@@ -51,7 +56,12 @@ export function UploadStep({ data, onUpload, onCommitParsed, onReparsed, onNext 
         <div className="field field-compact">
           <SegmentedControl
             name="source"
-            prefix={t("upload.source_label")}
+            prefix={(
+              <span className="upload-source-prefix">
+                <FolderOpenIcon size={17} />
+                {t("upload.source_label")}
+              </span>
+            )}
             aria-label={t("upload.source_label")}
             defaultValue="other"
             options={sourceOptions}
@@ -65,9 +75,6 @@ export function UploadStep({ data, onUpload, onCommitParsed, onReparsed, onNext 
         ) : null}
         <div className="form-footer">
           <div className="actions-end">
-            <Button variant="outline" size="sm" className="btn-chip" onClick={onNext}>
-              {t("upload.next_step")}
-            </Button>
             <Button type="submit" disabled={data.busy || Boolean(progress)}>
               {t("upload.btn_start")}
             </Button>

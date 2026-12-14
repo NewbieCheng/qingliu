@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { XIcon } from "@/shared/ui/icons.jsx";
+import { useI18n } from "@/shared/i18n/index.jsx";
 
 function ToastIcon({ type }) {
   if (type === "error") {
@@ -35,6 +37,24 @@ function ToastIcon({ type }) {
       </svg>
     );
   }
+  if (type === "warning") {
+    return (
+      <svg
+        viewBox="0 0 20 20"
+        width="16"
+        height="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10 3.8 18 17H2Z" />
+        <path d="M10 8.6v3.6M10 14.8h.01" />
+      </svg>
+    );
+  }
   return (
     <svg
       viewBox="0 0 20 20"
@@ -53,31 +73,43 @@ function ToastIcon({ type }) {
 }
 
 export function ToastHost() {
+  const { t } = useI18n();
   const [items, setItems] = useState([]);
 
+  function dismiss(id) {
+    setItems((current) => current.filter((item) => item.id !== id));
+  }
+
   useEffect(() => {
+    // 不做自动消失倒计时：横幅常驻，只靠右侧 ✗ 关闭（最多 3 条，新的进来顶掉最旧的）。
     const onToast = (event) => {
       const next = event.detail;
       setItems((current) => [...current.slice(-2), next]);
-      window.setTimeout(() => {
-        setItems((current) => current.filter((item) => item.id !== next.id));
-      }, 3600);
     };
-    const clearOnNavigate = () => setItems([]);
     window.addEventListener("ql:toast", onToast);
-    window.addEventListener("ql:navigate", clearOnNavigate);
     return () => {
       window.removeEventListener("ql:toast", onToast);
-      window.removeEventListener("ql:navigate", clearOnNavigate);
     };
   }, []);
 
   return (
     <div className="toast-stack" aria-live="polite" aria-atomic="false">
       {items.map((item) => (
-        <div className={`toast toast-${item.type}`} key={item.id} role="status">
+        <div
+          className={`toast toast-${item.type}`}
+          key={item.id}
+          role={item.type === "error" || item.type === "warning" ? "alert" : "status"}
+        >
           <ToastIcon type={item.type} />
-          <span>{item.message}</span>
+          <span className="toast-message">{item.message}</span>
+          <button
+            type="button"
+            className="toast-close"
+            aria-label={t("common.close")}
+            onClick={() => dismiss(item.id)}
+          >
+            <XIcon size={12} />
+          </button>
         </div>
       ))}
     </div>

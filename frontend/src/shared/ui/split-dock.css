@@ -136,6 +136,10 @@ body.dock-resizing * {
 }
 .dock-pane-fixed > .dock-head {
   border-left: 0;
+  /* 与顶栏同高（redesign 顶栏 58px），拼成一条连续顶栏 */
+  height: 58px;
+  min-height: 58px;
+  max-height: 58px;
 }
 
 .dock-title {
@@ -166,6 +170,23 @@ body.dock-resizing * {
   font-size: 11px;
   line-height: 1.2;
   border-radius: 2px;
+}
+.dock-actions .btn-outline.btn-compact.dock-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+}
+@media (max-width: 720px) {
+  .dock-pane-fixed > .dock-head {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+  }
 }
 
 .dock-body {

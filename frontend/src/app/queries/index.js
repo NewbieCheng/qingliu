@@ -18,9 +18,9 @@ const TTL = {
   analyses: 30_000,
 };
 
-export function queryClients({ query, page, bucket, force = false }) {
-  return cacheQuery(() => listClients({ query, page, bucket }), {
-    key: `clients:${query}:${page}:${bucket || "all"}`,
+export function queryClients({ query, page, pageSize, bucket, force = false }) {
+  return cacheQuery(() => listClients({ query, page, pageSize, bucket }), {
+    key: `clients:${query}:${page}:${pageSize || 20}:${bucket || "all"}`,
     ttlMs: TTL.clients,
     force,
   });
@@ -66,13 +66,13 @@ export function querySpaces({ force = false } = {}) {
  */
 export function queryCase(
   cid,
-  { range, view, query, page, signal, force = false } = {},
+  { range, view, query, page, pageSize, signal, force = false } = {},
 ) {
   const rangeKey = typeof range === "string" ? range : new URLSearchParams(range || {}).toString();
   return cacheQuery(
-    () => getCase(cid, { range: rangeKey, view, query, page, signal }),
+    () => getCase(cid, { range: rangeKey, view, query, page, pageSize, signal }),
     {
-      key: `case:${cid}:${rangeKey}:${view}:${query}:${page}`,
+      key: `case:${cid}:${rangeKey}:${view}:${query}:${page}:${pageSize || ""}`,
       ttlMs: TTL.case,
       force,
     },

@@ -21,7 +21,6 @@ export class ErrorBoundary extends React.Component {
       <main>
         <div className="card">
           <h1>{tStandalone("app.error_title")}</h1>
-          <p className="muted">{this.state.error.message}</p>
           <button
             type="button"
             className="primary"
