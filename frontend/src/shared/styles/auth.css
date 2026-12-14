@@ -112,6 +112,7 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  min-height: 0;
   padding: clamp(28px, 3.4vw, 46px) clamp(30px, 3.6vw, 52px) clamp(26px, 3vw, 40px);
 }
 
@@ -206,8 +207,12 @@
   background: var(--ql-copper);
 }
 
-/* 玻璃底稿插画：素材包 ledger-hero.svg，透明底 contain 居中，高度封顶防注册态拉伸 */
+/* 玻璃底稿插画：短高度下可收缩让位底部标签行，完整可见不被裁 */
 .auth-cover-hero {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
   width: min(520px, 100%);
   margin: clamp(6px, 1.5vh, 18px) auto 0;
 }
@@ -215,7 +220,8 @@
 .auth-cover-hero img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  min-height: 0;
   max-height: 280px;
   object-fit: contain;
 }
@@ -335,7 +341,7 @@ html[lang="en-US"] .auth-cover-copy {
 
 .auth-panel-head {
   flex: none;
-  margin-bottom: 26px;
+  margin-bottom: 14px;
 }
 
 .auth-panel-head-row {

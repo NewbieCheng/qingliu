@@ -870,7 +870,7 @@ html { background: var(--ql-paper); }
   flex: none; display: flex; align-items: flex-start; gap: 9px;
   padding: 12px 10px 12px 12px;
 }
-.report-formal textarea { height: clamp(150px, calc((100dvh / var(--app-zoom, 1)) * 0.34), 340px); }
+.report-formal textarea { min-height: 88px; }
 .report-notice-list li::before {
   content: ""; position: static; flex: none;
   width: 5px; height: 5px; margin-top: 6px;
@@ -934,3 +934,22 @@ html { background: var(--ql-paper); }
 .clients-action-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--ql-forest); }
 .clients-action-opt:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 .pr-action-wrap { position: relative; display: inline-flex; }
+/* Toast 关闭键倒计时圆环：4.5 秒消耗一圈，耗尽提示自动消失（点 X 仍可立刻关） */
+.toast-close { position: relative; }
+.toast-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.toast-ring circle { fill: none; stroke-width: 2; }
+.toast-ring-bg { stroke: rgba(255, 255, 255, .16); }
+.toast-ring-fg {
+  stroke: #e6c39d;
+  stroke-linecap: round;
+  stroke-dasharray: 62.83;
+  stroke-dashoffset: 0;
+  animation-name: ql-toast-ring-count;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes ql-toast-ring-count {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 62.83; }
+}
+.toast-close-x { position: relative; z-index: 1; }

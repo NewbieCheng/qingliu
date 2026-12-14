@@ -157,7 +157,6 @@ export function RegisterForm({ onDone }) {
             id="register-form"
             className="auth-form"
           success={t("auth.register_success")}
-          successAutoCloseMs={2500}
           onSave={async (form) => {
             const password = String(form.get("password"));
             if (password !== String(form.get("confirm_password"))) {

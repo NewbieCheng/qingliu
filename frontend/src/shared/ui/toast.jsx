@@ -81,8 +81,8 @@ export function ToastHost() {
   }
 
   useEffect(() => {
-    // 默认不做自动消失倒计时：横幅常驻，靠右侧 ✗ 关闭（最多 3 条）；
-    // 显式带 autoCloseMs 的瞬时提示（如登录成功）才倒计时自动消失。
+    // 所有提示统一 4.5 秒自动消失（autoCloseMs=0 的显式常驻除外）；关闭键带倒计时圆环，
+    // 用户点右侧 ✗ 也可立刻关闭。最多 3 条，新的进来顶掉最旧的。
     const onToast = (event) => {
       const next = event.detail;
       setItems((current) => [...current.slice(-2), next]);
@@ -112,7 +112,19 @@ export function ToastHost() {
             aria-label={t("common.close")}
             onClick={() => dismiss(item.id)}
           >
-            <XIcon size={12} />
+            {item.autoCloseMs > 0 ? (
+              <svg className="toast-ring" viewBox="0 0 24 24" aria-hidden="true">
+                <circle className="toast-ring-bg" cx="12" cy="12" r="10" />
+                <circle
+                  className="toast-ring-fg"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  style={{ animationDuration: `${item.autoCloseMs}ms` }}
+                />
+              </svg>
+            ) : null}
+            <XIcon size={12} className="toast-close-x" />
           </button>
         </div>
       ))}

@@ -14,7 +14,7 @@ export function Form({ onSave, children, className = "", success = "已保存", 
         setBusy(true);
         try {
           await onSave(data, event.currentTarget);
-          if (success) toast(success, "success", { autoCloseMs: successAutoCloseMs });
+          if (success) toast(success, "success", successAutoCloseMs > 0 ? { autoCloseMs: successAutoCloseMs } : undefined);
         } catch (error) {
           // silent：用户主动取消（例如关掉人机验证）不是错误，不该弹 toast。
           if (!error?.silent) toast(error.message, "error");

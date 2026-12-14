@@ -53,7 +53,6 @@ export function LoginForm({ onRegister }) {
   // 本地 DEV：优先用 .env.local 预填；有记忆用户名时仍尊重记忆（仅填邮箱，密码仍用预填默认）。
   const [email, setEmail] = useState(rememberedUsername || defaultDev.email || "");
   const [password, setPassword] = useState(defaultDev.password || "");
-  const [devPreset, setDevPreset] = useState(DEV_PRESETS[0]?.id || "");
   const [agreed, setAgreed] = useState(true);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [codeSent, setCodeSent] = useState(false);
@@ -161,36 +160,8 @@ export function LoginForm({ onRegister }) {
     tabRefs.current[nextIndex]?.focus();
   }
 
-  function applyDevPreset(preset) {
-    setDevPreset(preset.id);
-    setEmail(preset.email);
-    setPassword(preset.password);
-    setMode("password");
-    setCaptcha({ id: "", code: "" });
-  }
-
   return (
     <>
-      {DEV_PRESETS.length > 0 && (
-        <div className="auth-dev-presets" role="group" aria-label={t("auth.dev_preset_group")}>
-          <span className="auth-dev-presets__hint">{t("auth.dev_preset")}</span>
-          <span className="auth-dev-presets-track">
-          {DEV_PRESETS.map((preset) => (
-            <Button
-              key={preset.id}
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-pressed={devPreset === preset.id}
-              className={devPreset === preset.id ? "is-active" : ""}
-              onClick={() => applyDevPreset(preset)}
-            >
-              {preset.label}
-            </Button>
-          ))}
-          </span>
-        </div>
-      )}
       <div
         className="auth-tabs"
         role="tablist"
@@ -237,7 +208,6 @@ export function LoginForm({ onRegister }) {
         id="login-form"
         className="auth-form"
         success={t("auth.login_success")}
-        successAutoCloseMs={2500}
         onSave={async (form) => {
           if (!agreed) throw new Error(t("auth.agree_required"));
           const account = String(
