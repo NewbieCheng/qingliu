@@ -153,10 +153,12 @@ function SubmitPanel({ data, user, onGenerate, onSubmit, onFormal, onStepChange,
               const { reason, detail } = splitProblem(problem);
               return (
                 <li key={index} title={problem}>
-                  <span className="report-notice-reason">{reason}</span>
-                  {detail ? (
-                    <span className="report-notice-detail">{detail}</span>
-                  ) : null}
+                  <span className="report-notice-text">
+                    <span className="report-notice-reason">{reason}</span>
+                    {detail ? (
+                      <span className="report-notice-detail">{detail}</span>
+                    ) : null}
+                  </span>
                 </li>
               );
             })}

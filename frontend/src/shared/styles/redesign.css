@@ -827,8 +827,17 @@ table tbody tr:hover { background: rgba(30, 74, 64, .045); }
 /* 问题列表吃满中间弹性区（内部滚动），表单紧跟动作行，不再顶到面板最底留大片空白 */
 .report-notice { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; margin-bottom: 14px; }
 .report-notice-list { flex: 1 1 auto; max-height: none; min-height: 132px; display: flex; flex-direction: column; }
-/* 每行等高撑满列表区、文字行内居中，间距均匀铺开不再挤在顶部 */
-.report-notice-list li { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-top: 10px; padding-bottom: 10px; }
+/* 每行等高撑满列表区、间距均匀铺开；红点与首行文字同线对齐（行内元素，不钉行顶） */
+.report-notice-list li {
+  flex: 1 0 auto; display: flex; align-items: flex-start; gap: 9px;
+  padding: 12px 10px 12px 12px;
+}
+.report-notice-list li::before {
+  content: ""; position: static; flex: none;
+  width: 5px; height: 5px; margin-top: 6px;
+  border-radius: 50%; background: #b07a2a;
+}
+.report-notice-text { display: flex; flex-direction: column; min-width: 0; }
 .report-submit-actions { margin-top: 2px; }
 .report-formal { margin-top: 18px; }
 @media (max-width: 720px) {
