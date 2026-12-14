@@ -1,23 +1,21 @@
 import React, { useState } from "react";
 import { Modal } from "@/shared/ui/Modal.jsx";
 import { Button } from "@/shared/ui/Button.jsx";
-import { toast } from "@/shared/ui/toast-api.js";
-import { navigate } from "@/shared/router/index.js";
 import { useI18n } from "@/shared/i18n/index.jsx";
-import { logout } from "./api.js";
+import { useAuth } from "@/features/auth/index.js";
 
 export function LogoutConfirmDialog({ onClose }) {
   const { t } = useI18n();
+  const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
 
   async function onConfirm() {
     if (busy) return;
     setBusy(true);
     try {
+      // 统一走 AuthProvider 登出：清会话+缓存并跳登录页（此前直调接口不清状态会被守卫弹回首页）。
       await logout();
-      navigate("/login");
-    } catch (error) {
-      toast(error.message || t("auth.sign_out_failed"), "error");
+    } finally {
       setBusy(false);
     }
   }

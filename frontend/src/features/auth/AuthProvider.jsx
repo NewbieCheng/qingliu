@@ -54,6 +54,7 @@ export function AuthProvider({ children }) {
       window.__qlCsrf = "";
       clearApiCache();
       setUser(null);
+      navigate("/login", { replace: true });
     }
   }, []);
 

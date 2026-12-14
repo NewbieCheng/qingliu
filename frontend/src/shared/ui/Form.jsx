@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { toast } from "@/shared/ui/toast-api.js";
 
-export function Form({ onSave, children, className = "", success = "已保存", id }) {
+export function Form({ onSave, children, className = "", success = "已保存", successAutoCloseMs = 0, id }) {
   const [busy, setBusy] = useState(false);
   return (
     <form
@@ -14,7 +14,7 @@ export function Form({ onSave, children, className = "", success = "已保存", 
         setBusy(true);
         try {
           await onSave(data, event.currentTarget);
-          if (success) toast(success);
+          if (success) toast(success, "success", { autoCloseMs: successAutoCloseMs });
         } catch (error) {
           // silent：用户主动取消（例如关掉人机验证）不是错误，不该弹 toast。
           if (!error?.silent) toast(error.message, "error");

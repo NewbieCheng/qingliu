@@ -237,6 +237,7 @@ export function LoginForm({ onRegister }) {
         id="login-form"
         className="auth-form"
         success={t("auth.login_success")}
+        successAutoCloseMs={2500}
         onSave={async (form) => {
           if (!agreed) throw new Error(t("auth.agree_required"));
           const account = String(

@@ -8,6 +8,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/shared/i18n/index.jsx";
+import { getZoomFactor } from "@/shared/lib/zoom.js";
 
 function optionLabel(node) {
   if (node == null || node === false) return "";
@@ -123,17 +124,21 @@ export function Select({
   function updateMenuPosition() {
     const button = buttonRef.current;
     if (!button) return;
+    // getBoundingClientRect 是视觉坐标；菜单 fixed 写的是布局坐标，缩放下须除因子换算。
+    const z = getZoomFactor() || 1;
     const rect = button.getBoundingClientRect();
-    const spaceBelow = window.innerHeight - rect.bottom;
-    const preferUp = spaceBelow < 220 && rect.top > spaceBelow;
-    const width = Math.max(rect.width, 128);
+    const spaceBelow = (window.innerHeight - rect.bottom) / z;
+    const preferUp = spaceBelow < 220 && rect.top / z > spaceBelow;
+    const width = Math.max(rect.width / z, 128);
+    const viewportW = window.innerWidth / z;
+    const viewportH = window.innerHeight / z;
     setMenuStyle({
       position: "fixed",
-      left: Math.min(rect.left, window.innerWidth - width - 8),
+      left: Math.min(rect.left / z, viewportW - width - 8),
       width,
-      top: preferUp ? undefined : rect.bottom + 4,
-      bottom: preferUp ? window.innerHeight - rect.top + 4 : undefined,
-      maxHeight: Math.min(280, preferUp ? rect.top - 12 : spaceBelow - 12),
+      top: preferUp ? undefined : rect.bottom / z + 4,
+      bottom: preferUp ? viewportH - rect.top / z + 4 : undefined,
+      maxHeight: Math.min(280, preferUp ? rect.top / z - 12 : spaceBelow - 12),
       zIndex: 100,
     });
   }

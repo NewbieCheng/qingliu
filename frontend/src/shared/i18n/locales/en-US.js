@@ -1078,6 +1078,8 @@ export default {
   "profile.prefs_desc":
     "Language and balance refresh live here so the top bar stays quiet.",
   "profile.prefs_lang_hint": "Copy updates across the app immediately",
+  "profile.prefs_zoom": "Interface zoom",
+  "profile.prefs_zoom_hint": "Adjust the whole app scale; applies instantly and is remembered",
   "profile.prefs_theme": "Appearance",
   "profile.prefs_theme_hint": "Light only for now; dark is unavailable",
   "profile.prefs_theme_light": "Light",

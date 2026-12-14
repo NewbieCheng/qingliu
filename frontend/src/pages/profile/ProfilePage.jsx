@@ -5,6 +5,8 @@ import { Button } from "@/shared/ui/Button.jsx";
 import { SectionTitle } from "@/shared/ui/PageHeader.jsx";
 import { LanguageSwitch } from "@/shared/ui/LanguageSwitch.jsx";
 import { ThemePref } from "@/shared/ui/ThemePref.jsx";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl.jsx";
+import { applyZoomPercent, readStoredZoom } from "@/shared/lib/zoom.js";
 import { toast } from "@/shared/ui/toast-api.js";
 import { ROLES } from "@/shared/lib/constants.js";
 import {
@@ -20,6 +22,10 @@ import { ChromeRight } from "@/shared/layout/ChromeTitle.jsx";
 
 const TAB_ACCOUNT = "account";
 const TAB_PREFS = "prefs";
+const ZOOM_OPTIONS = [80, 90, 100, 110, 125].map((value) => ({
+  value: String(value),
+  label: `${value}%`,
+}));
 
 export function ProfilePage() {
   const { t } = useI18n();
@@ -36,6 +42,7 @@ export function ProfilePage() {
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [points, setPoints] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [zoom, setZoom] = useState(() => readStoredZoom());
 
   async function load(force = false) {
     setError("");
@@ -244,6 +251,19 @@ export function ProfilePage() {
                 <span>{t("profile.prefs_theme_hint")}</span>
               </div>
               <ThemePref />
+            </div>
+            <div className="account-prefs-row">
+              <div className="account-prefs-copy">
+                <strong>{t("profile.prefs_zoom")}</strong>
+                <span>{t("profile.prefs_zoom_hint")}</span>
+              </div>
+              <SegmentedControl
+                aria-label={t("profile.prefs_zoom")}
+                className="account-prefs-control"
+                options={ZOOM_OPTIONS}
+                value={String(zoom)}
+                onChange={(value) => setZoom(applyZoomPercent(Number(value)))}
+              />
             </div>
             <div className="account-prefs-row">
               <div className="account-prefs-copy">

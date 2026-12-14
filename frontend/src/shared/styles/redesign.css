@@ -933,3 +933,4 @@ html { background: var(--ql-paper); }
 .clients-action-opt.is-revoke:has(input:checked) { color: #b3261e; }
 .clients-action-opt:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--ql-forest); }
 .clients-action-opt:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.pr-action-wrap { position: relative; display: inline-flex; }

@@ -81,10 +81,14 @@ export function ToastHost() {
   }
 
   useEffect(() => {
-    // 不做自动消失倒计时：横幅常驻，只靠右侧 ✗ 关闭（最多 3 条，新的进来顶掉最旧的）。
+    // 默认不做自动消失倒计时：横幅常驻，靠右侧 ✗ 关闭（最多 3 条）；
+    // 显式带 autoCloseMs 的瞬时提示（如登录成功）才倒计时自动消失。
     const onToast = (event) => {
       const next = event.detail;
       setItems((current) => [...current.slice(-2), next]);
+      if (next.autoCloseMs > 0) {
+        setTimeout(() => dismiss(next.id), next.autoCloseMs);
+      }
     };
     window.addEventListener("ql:toast", onToast);
     return () => {

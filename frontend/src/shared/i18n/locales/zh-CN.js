@@ -1065,6 +1065,8 @@ export default {
   "profile.prefs_title": "界面偏好",
   "profile.prefs_desc": "语言与余额刷新从顶栏移到这里，减少日常操作干扰。",
   "profile.prefs_lang_hint": "切换后整站文案即时更新",
+  "profile.prefs_zoom": "界面缩放",
+  "profile.prefs_zoom_hint": "调整整站显示比例，立即生效并记住",
   "profile.prefs_theme": "外观",
   "profile.prefs_theme_hint": "仅浅色可选，深色暂不可用",
   "profile.prefs_theme_light": "浅色",

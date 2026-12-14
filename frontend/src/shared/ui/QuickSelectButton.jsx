@@ -22,16 +22,17 @@ export function QuickSelectButton({
   const allSelected = totalCount > 0 && selectedCount === totalCount;
 
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
-        className="btn btn-outline btn-compact pr-action-trigger"
-        disabled={disabled}
-        aria-label={triggerLabel}
-      >
-        {triggerLabel}
-        <ChevronDownIcon size={12} />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
+    <span className="pr-action-wrap">
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger
+          className="btn btn-outline btn-compact pr-action-trigger"
+          disabled={disabled}
+          aria-label={triggerLabel}
+        >
+          {triggerLabel}
+          <ChevronDownIcon size={12} />
+        </DropdownMenu.Trigger>
+        {/* 不用 Portal：菜单在触发器布局坐标内定位，任意全局缩放下都贴合不偏移 */}
         <DropdownMenu.Content className="pr-action-menu" sideOffset={6} align="end">
           <DropdownMenu.Item
             className="pr-action-menu-item"
@@ -55,7 +56,7 @@ export function QuickSelectButton({
             {clearLabel}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+      </DropdownMenu.Root>
+    </span>
   );
 }
